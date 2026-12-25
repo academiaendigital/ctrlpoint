@@ -58,6 +58,6 @@ Si cambia el inventario en `src/admin/admin_products.json`, regenera la carga in
 
 ## Pendiente antes de publicar
 
-- Dominio definitivo: reemplazar `https://www.tudominio.com` en `src/tienda/build.py`.
+- Dominio definitivo: `https://controlinnovation.com` (sin www) en `src/tienda/build.py`. Para subir antes de tener SSL: `CTRL_SSL=0 python3 src/tienda/build.py`.
 - Fotos de producto, Instagram y zona de entrega.
 - Imagen `og.jpg` (1200×630) para vista previa en redes.
