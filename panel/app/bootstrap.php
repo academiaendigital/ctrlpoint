@@ -183,6 +183,8 @@ function requiere_sesion(string $rol = ''): array
         exit('No tienes permiso para esta sección.');
     }
     verificar_post();
+    // Cualquier cambio en el panel vuelve a publicar los archivos estáticos de la tienda
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') register_shutdown_function('publicar_seguro');
     // Tasa BCV automática (como mucho un intento por hora; nunca bloquea el panel si falla)
     try { actualizar_tasa_bcv(); } catch (Throwable $t) { error_log('CTRL+ tasa: ' . $t->getMessage()); }
     return $u;
@@ -231,3 +233,4 @@ require __DIR__ . '/ventas.php';
 require __DIR__ . '/tasa.php';
 require __DIR__ . '/fotos.php';
 require __DIR__ . '/seo.php';
+require __DIR__ . '/fichas.php';

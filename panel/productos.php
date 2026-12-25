@@ -84,9 +84,9 @@ cabecera('Inventario', $u, 'productos.php');
         <td class="num"><?= $p['stock'] <= $p['stock_minimo'] ? '<span class="badge ' . ($p['stock'] == 0 ? 'bad' : 'warn') . '">' . (int) $p['stock'] . '</span>' : (int) $p['stock'] ?></td>
         <td><?= $p['activo'] ? '<span class="badge ok">Visible</span>' : '<span class="badge">Pausado</span>' ?></td>
         <td class="acc">
-          <a class="btn sec chico" href="producto.php?id=<?= (int) $p['id'] ?>">Editar</a>
+          <a class="btn sec ico" href="producto.php?id=<?= (int) $p['id'] ?>" title="Editar" aria-label="Editar <?= e($p['nombre']) ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></a>
           <form method="post" action="productos.php" class="inline"><?= csrf_field() ?><input type="hidden" name="accion" value="pausa"><input type="hidden" name="id" value="<?= (int) $p['id'] ?>"><input type="hidden" name="volver" value="<?= e($volver) ?>">
-            <button class="btn chico <?= $p['activo'] ? 'sec' : '' ?>" type="submit"><?= $p['activo'] ? 'Pausar' : 'Activar' ?></button></form>
+            <button class="btn ico <?= $p['activo'] ? 'sec' : '' ?>" type="submit" title="<?= $p['activo'] ? 'Pausar (ocultar de la tienda)' : 'Activar (mostrar en la tienda)' ?>" aria-label="<?= ($p['activo'] ? 'Pausar ' : 'Activar ') . e($p['nombre']) ?>"><?php if ($p['activo']): ?><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg><?php else: ?><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg><?php endif; ?></button></form>
         </td>
       </tr>
     <?php endforeach; ?>

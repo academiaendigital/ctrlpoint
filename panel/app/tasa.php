@@ -114,5 +114,6 @@ function actualizar_tasa_bcv(bool $forzar = false): ?array
     q('INSERT INTO tasas (fecha, usd_bs, eur_bs) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE usd_bs = VALUES(usd_bs), eur_bs = IF(VALUES(eur_bs) > 0, VALUES(eur_bs), eur_bs)',
         [$t['fecha'], $t['usd_bs'], $t['eur_bs']]);
     q("UPDATE ajustes SET valor = ? WHERE clave = 'bcv_fuente'", [$t['fuente'] . ' · ' . date('d/m/Y H:i')]);
+    publicar_seguro();   // la tienda lee la tasa de /datos/tienda.json
     return $t;
 }

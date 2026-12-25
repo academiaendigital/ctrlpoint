@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 function cabecera(string $titulo, ?array $u = null, string $activo = ''): void
 {
-    $menu = ['index.php' => 'Inicio', 'productos.php' => 'Inventario', 'ventas.php' => 'Ventas', 'ajustes.php' => 'Precios y tasa', 'usuarios.php' => 'Usuarios'];
+    $menu = ['index.php' => 'Inicio', 'productos.php' => 'Inventario', 'ventas.php' => 'Ventas', 'guias.php' => 'Guías de envío', 'ajustes.php' => 'Precios y tasa', 'usuarios.php' => 'Usuarios'];
     ?><!doctype html>
 <html lang="es">
 <head>

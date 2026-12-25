@@ -1,95 +1,28 @@
-<?php
-/**
- * Ficha pública de producto: /producto/<slug>/ (regla en .htaccess).
- * Generado por src/tienda/build.py. Lee la base del panel sin sesión; nunca muestra costos ni márgenes.
- */
-declare(strict_types=1);
-define('SIN_SESION', true);
-require __DIR__ . '/panel/app/bootstrap.php';
-
-$BASE = json_decode(<<<'JSON'
-{"ulanzi-mt-78-tripode": {"c": "tripodes", "m": "ULANZI", "s": ["Rótula 360°", "Control remoto", "2 zapatas frías", "Selfie stick"], "d": "Trípode ULANZI MT-78 de liberación rápida con rótula de bola (giro de 360° e inclinación de 180°), dos zapatas frías para luz o micrófono, soporte para teléfono y placa de liberación rápida de 1/4\". Incluye control remoto inalámbrico desmontable (más de 10 m de alcance) y se convierte en empuñadura, extensión o selfie stick. Base de aleación de aluminio."}, "kf-concept-sp25c": {"c": "iluminacion", "m": "K&F Concept", "s": ["25 W", "RGB", "20 gobos", "4000 lux"], "d": "Linterna de fotografía K&F Concept SP25C (KF34.063) de 25 W con 4 modos de color (blanco, amarillo, azul y rojo), CRI 96+ y hasta 4000 lux a 0,5 m. Zoom de haz de 10° a 60° y 20 gobos magnéticos para proyectar formas. Batería de 9000 mAh: hasta 70 min a 25 W o 180 min a 10 W; carga USB-C PD de 30 W. Pesa 700 g."}, "neewer-fl10": {"c": "iluminacion", "m": "NEEWER", "s": ["10 W", "Portátil"], "d": "Linterna de fotografía portátil NEEWER BASICS FL10 de 10 W con CRI 95+ y hasta 1620 lux a 0,5 m. Batería de 7500 mAh con hasta 180 min a máxima potencia y carga por USB-C. Incluye snoot de silicona, 20 filtros gobo, bolsa de terciopelo y cable USB-C. Mide 155 × 53,5 mm y pesa 416 g."}, "neewer-tl96-rgb": {"c": "iluminacion", "m": "NEEWER", "s": ["RGB", "Magnética", "De mano"], "d": "Varilla de luz RGB magnética NEEWER BASICS TL96RGB de 6 W con 96 LED, CRI 97+, temperatura de 2500 a 8500 K y color RGB de 0 a 360°. Hasta 800 lux a 0,5 m. Batería de 2500 mAh con unas 2 h al 100 % y carga USB-C. Pesa 134 g."}, "neewer-gc30c": {"c": "iluminacion", "m": "NEEWER", "s": ["30 W", "RGB", "Inflable"], "d": "Luz de relleno LED RGB inflable de mano NEEWER BASICS GC30C de 30 W y 90 cm. CRI 95, temperatura de 2700 a 6500 K, hasta 3000 lux a 0,5 m y 17 efectos de escena. Batería de 5000 mAh con 70 min al 100 %. Pesa 377 g e incluye base magnética, cable USB-C, inflador y bolsa."}, "neewer-sl30": {"c": "iluminacion", "m": "NEEWER", "s": ["LED"], "d": "Luz LED NEEWER SL30 para foto y video. Escríbenos por WhatsApp para confirmar especificaciones y disponibilidad."}, "neewer-gc21b": {"c": "iluminacion", "m": "NEEWER", "s": ["21 W", "Bicolor", "Inflable"], "d": "Luz de relleno LED bicolor inflable de mano NEEWER BASICS GC21B de 21 W, 90 cm inflada y 320 LED. CRI 95, temperatura de 2700 a 6500 K y hasta 1300 lux a 0,5 m. Batería de 2500 mAh con 50 min al 100 % y carga USB-C. Pesa 260 g e incluye base magnética, cable USB-C y bolsa."}, "neewer-gc10b": {"c": "iluminacion", "m": "NEEWER", "s": ["10 W"], "d": "Luz de relleno LED inflable de mano NEEWER BASICS GC10B, bicolor, de 10 W. Ligera y fácil de transportar para retrato, video y creación de contenido."}, "neewer-tl21c-rgb": {"c": "iluminacion", "m": "NEEWER", "s": ["RGB"], "d": "Varilla de luz RGB magnética NEEWER TL21C de 10 W con control desde app, 195 LED, CRI 95+, temperatura de 2500 a 8500 K y 17 efectos de escena. Hasta 730 lux a 0,5 m. Batería de 2550 mAh con 140 min al 100 % y carga rápida USB-C PD. Roscas de 1/4\" en ambos extremos; pesa 270 g."}, "neewer-rgb62": {"c": "iluminacion", "m": "NEEWER", "s": ["RGB", "Magnética", "Control por app"], "d": "Luz de video RGB magnética NEEWER RGB62 de 6 W con control por app vía Bluetooth, 61 LED, CRI 97+, temperatura de 2500 a 8500 K y color RGB de 0 a 360°. Hasta 800 lux a 0,5 m. Batería de 2000 mAh con 2,6 h al 100 %. Rosca de 1/4\" y zapata fría; pesa 110 g e incluye difusor."}, "crucial-p310-1tb": {"c": "almacenamiento", "m": "Crucial", "s": ["1 TB", "M.2 2230", "PCIe Gen4", "7100 MB/s"], "d": "SSD Crucial P310 de 1 TB (CT1000P310SSD2) en formato M.2 2230, PCIe 4.0 NVMe, con lectura secuencial de hasta 7100 MB/s y escritura de hasta 6000 MB/s. Formato pequeño usado en consolas portátiles como Steam Deck y ASUS ROG Ally y en algunas laptops. Garantía de fábrica de 5 años o hasta el TBW máximo."}, "ulanzi-ma55-carcasa-ssd": {"c": "almacenamiento", "m": "ULANZI", "s": ["USB-C 10 Gbps", "MagSafe", "2230/2242"], "d": "Carcasa magnética ULANZI MA55 (M097) para SSD M.2 NVMe 2230 y 2242 de hasta 2 TB, con transferencia de hasta 10 Gbps (USB 3.2 Gen 2). Cuerpo de aluminio con ventilador integrado, entrada de carga USB-C PD de hasta 100 W y tres puertos USB-C. Compatible con Windows, macOS, Linux, iOS e iPadOS. SSD no incluido."}, "xp-pen-deco-01-v3": {"c": "tabletas", "m": "XP-PEN", "s": ["XP-PEN", "Deco 01 V3"], "d": "Tableta gráfica XP-PEN Deco 01 V3 con área activa de 10 × 6,25 pulgadas, 16 384 niveles de presión, inclinación de 60° y resolución de 5080 LPI. Lápiz sin batería, 8 teclas de acceso rápido y conexión USB. Compatible con Windows, macOS, Android, ChromeOS y Linux."}, "xp-pen-deco-pro-mw-2": {"c": "tabletas", "m": "XP-PEN", "s": ["XP-PEN", "2.ª gen", "Deco Pro MW"], "d": "Tableta gráfica XP-PEN Deco Pro MW de 2.ª generación (MT0962B) con área de trabajo de 9 × 6 pulgadas, 16K niveles de presión, inclinación de 60° y 5080 LPI. Conexión Bluetooth 5.0 o por cable USB-C, batería de más de 10 h y lápiz X3 Pro. El control remoto inalámbrico se vende por separado."}, "combo-dji-mic-mini-2-cubierta": {"c": "audio", "m": "DJI", "s": ["2 TX + 1 RX", "Estuche de carga", "Cubierta multicolor"], "d": "Combo: micrófono inalámbrico DJI Mic Mini 2 (2 transmisores, 1 receptor y estuche de carga) más el kit de cubierta frontal magnética multicolor para cambiarle el color. Se vende solo en combo."}, "qkz-file-blanco": {"c": "audio", "m": "QKZ", "s": ["Con cable", "Micrófono", "HIFI"], "d": "Audífonos QKZ FiLe con cable y micrófono, para música, juegos y llamadas. Color blanco."}, "qkz-file-negro": {"c": "audio", "m": "QKZ", "s": ["Con cable", "Micrófono", "HIFI"], "d": "Audífonos QKZ FiLe con cable y micrófono, para música, juegos y llamadas. Color negro."}, "qkz-file-purpura": {"c": "audio", "m": "QKZ", "s": ["Con cable", "Micrófono", "HIFI"], "d": "Audífonos QKZ FiLe con cable y micrófono, para música, juegos y llamadas. Color púrpura."}, "ajazz-nk61": {"c": "teclados", "m": "AJAZZ", "s": ["60 %", "Mecánico", "LED"], "d": "Teclado mecánico compacto AJAZZ NK61 al 60 % con iluminación LED. Color negro."}, "ajazz-ak820": {"c": "teclados", "m": "AJAZZ", "s": ["75 %", "Mecánico", "Gaming"], "d": "Teclado mecánico gaming AJAZZ AK820 en formato 75 %. Color negro."}, "ajazz-ak992": {"c": "teclados", "m": "AJAZZ", "s": ["98 %", "Mecánico", "Retro", "Con cable"], "d": "Teclado mecánico retro AJAZZ AK992 con distribución al 98 % (99 teclas y perilla), montaje gasket, interruptores intercambiables en caliente (hot-swap) y N-key rollover. Conexión por cable USB-C de 1,6 m y retroiluminación de un color. Compatible con Windows y macOS. Color gris."}}
-JSON, true);
-$DOM = 'https://controlinnovation.com';
-$WA = '584127782492';
-
-$slug = is_string($_GET['s'] ?? null) ? $_GET['s'] : '';
-$p = null;
-if (preg_match('/^[a-z0-9-]{1,80}$/', $slug)) {
-    $cols = seo_disponible() ? ', p.marca, p.descripcion, p.meta_descripcion' : '';
-    $p = q("SELECT p.id, p.sku, p.slug, p.nombre, p.costo_usd, p.margen, p.stock, c.nombre AS categoria$cols
-            FROM productos p JOIN categorias c ON c.id = p.categoria_id WHERE p.slug = ? AND p.activo = 1", [$slug])->fetch() ?: null;
-}
-if (!$p) {
-    http_response_code(404);
-    header('Cache-Control: no-cache');
-    readfile(__DIR__ . '/404.html');
-    exit;
-}
-
-$b = $BASE[$slug] ?? [];
-$precio = precio_venta($p['costo_usd'], $p['margen']);
-$stock = (int) $p['stock'];
-$marca = trim((string) ($p['marca'] ?? '')) ?: ($b['m'] ?? '');
-$desc = trim((string) ($p['descripcion'] ?? '')) ?: ($b['d'] ?? '');
-$meta = meta_de(['nombre' => $p['nombre'], 'descripcion' => $desc, 'meta_descripcion' => $p['meta_descripcion'] ?? ''], $precio);
-$url = $DOM . '/producto/' . $slug . '/';
-$titulo = $p['nombre'] . ' | CTRL+';
-$catKey = $b['c'] ?? '';
-$money = fn (float $n) => fmod($n, 1.0) == 0.0 ? (string) (int) $n : number_format($n, 2, ',', '');
-
-// Fotos: las subidas en el panel; si no hay, la de la tienda
-$fotos = [];
-foreach (fotos_de((int) $p['id']) as $f) $fotos[] = '/fotos/' . $f['archivo'];
-if (!$fotos && is_file(__DIR__ . '/img/' . $slug . '.webp')) $fotos[] = '/img/' . $slug . '.webp';
-$img = $fotos ? $DOM . $fotos[0] : $DOM . '/og.png';
-
-$ld = ['@context' => 'https://schema.org', '@graph' => [
-    ['@type' => 'BreadcrumbList', 'itemListElement' => [
-        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Inicio', 'item' => $DOM . '/'],
-        ['@type' => 'ListItem', 'position' => 2, 'name' => 'Catálogo', 'item' => $DOM . '/catalogo/'],
-        ['@type' => 'ListItem', 'position' => 3, 'name' => $p['nombre'], 'item' => $url]]],
-    array_filter(['@type' => 'Product', 'name' => $p['nombre'], 'description' => $desc ?: $meta, 'sku' => $p['sku'],
-        'category' => $p['categoria'], 'url' => $url,
-        'image' => array_map(fn ($f) => $DOM . $f, $fotos) ?: null,
-        'brand' => $marca !== '' ? ['@type' => 'Brand', 'name' => $marca] : null,
-        'offers' => ['@type' => 'Offer', 'price' => number_format($precio, 2, '.', ''), 'priceCurrency' => 'USD', 'url' => $url,
-            'availability' => $stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-            'itemCondition' => 'https://schema.org/NewCondition', 'seller' => ['@id' => $DOM . '/#tienda']]]),
-]];
-$ldJson = json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
-
-// Cabeceras de la tienda (el panel manda noindex y una CSP más estricta: aquí no aplican)
-foreach (['X-Robots-Tag', 'Content-Security-Policy', 'Referrer-Policy', 'Cache-Control'] as $h) header_remove($h);
-header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; object-src 'none'");
-header('Referrer-Policy: strict-origin-when-cross-origin');
-header('Cache-Control: public, max-age=300');
-header('Content-Type: text/html; charset=utf-8');
-?>
 <!doctype html>
 <html lang="es-VE">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title><?= e($titulo) ?></title>
-<meta name="description" content="<?= e($meta) ?>">
-<link rel="canonical" href="<?= e($url) ?>">
+<title>NEEWER BASICS GC21B 21 W bicolor inflable | CTRL+</title>
+<meta name="description" content="Luz de relleno LED bicolor inflable de mano NEEWER BASICS GC21B de 21 W, 90 cm inflada y 320 LED. $104. Envíos a toda Venezuela.">
+<link rel="canonical" href="https://controlinnovation.com/producto/neewer-gc21b/">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#7f55f5">
 <meta property="og:type" content="product">
 <meta property="og:locale" content="es_VE">
 <meta property="og:site_name" content="CTRL+">
-<meta property="og:title" content="<?= e($titulo) ?>">
-<meta property="og:description" content="<?= e($meta) ?>">
-<meta property="og:url" content="<?= e($url) ?>">
-<meta property="og:image" content="<?= e($img) ?>">
-<meta property="og:image:alt" content="<?= e($p['nombre']) ?>">
+<meta property="og:title" content="NEEWER BASICS GC21B 21 W bicolor inflable | CTRL+">
+<meta property="og:description" content="Luz de relleno LED bicolor inflable de mano NEEWER BASICS GC21B de 21 W, 90 cm inflada y 320 LED. $104. Envíos a toda Venezuela.">
+<meta property="og:url" content="https://controlinnovation.com/producto/neewer-gc21b/">
+<meta property="og:image" content="https://controlinnovation.com/img/neewer-gc21b.webp">
+<meta property="og:image:alt" content="NEEWER BASICS GC21B 21 W bicolor inflable">
+<meta name="generator" content="ctrlp-ficha">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Manrope:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="/styles.css?v=02819d15">
-<script type="application/ld+json"><?= $ldJson ?></script>
+<link rel="stylesheet" href="/styles.css?v=80fec01b">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://controlinnovation.com/"},{"@type":"ListItem","position":2,"name":"Catálogo","item":"https://controlinnovation.com/catalogo/"},{"@type":"ListItem","position":3,"name":"NEEWER BASICS GC21B 21 W bicolor inflable","item":"https://controlinnovation.com/producto/neewer-gc21b/"}]},{"@type":"Product","name":"NEEWER BASICS GC21B 21 W bicolor inflable","description":"Luz de relleno LED bicolor inflable de mano NEEWER BASICS GC21B de 21 W, 90 cm inflada y 320 LED. CRI 95, temperatura de 2700 a 6500 K y hasta 1300 lux a 0,5 m. Batería de 2500 mAh con 50 min al 100 % y carga USB-C. Pesa 260 g e incluye base magnética, cable USB-C y bolsa.","sku":"CP-007","category":"Iluminación","url":"https://controlinnovation.com/producto/neewer-gc21b/","image":["https://controlinnovation.com/img/neewer-gc21b.webp"],"brand":{"@type":"Brand","name":"NEEWER"},"offers":{"@type":"Offer","price":"104.00","priceCurrency":"USD","url":"https://controlinnovation.com/producto/neewer-gc21b/","availability":"https://schema.org/InStock","itemCondition":"https://schema.org/NewCondition","seller":{"@id":"https://controlinnovation.com/#tienda"}}}]}</script>
 </head>
 <body>
 <a class="skip" href="#inicio">Saltar al producto</a>
@@ -106,25 +39,19 @@ header('Content-Type: text/html; charset=utf-8');
   <button class="cart-btn" type="button" id="open-cart" aria-label="Abrir carrito"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h11L21 7H6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="9" cy="19.5" r="1.5" fill="currentColor"/><circle cx="17" cy="19.5" r="1.5" fill="currentColor"/></svg><span class="count" id="cart-count">0</span></button>
 </div></header>
 <main id="inicio"><div class="wrap ficha-wrap">
-  <nav class="crumbs" aria-label="Ruta"><a href="/">Inicio</a><span aria-hidden="true">/</span><a href="/catalogo/">Catálogo</a><span aria-hidden="true">/</span><?php if ($catKey): ?><a href="/catalogo/?cat=<?= e($catKey) ?>"><?= e($p['categoria']) ?></a><?php else: ?><span><?= e($p['categoria']) ?></span><?php endif; ?><span aria-hidden="true">/</span><span aria-current="page"><?= e($p['nombre']) ?></span></nav>
-  <article class="card ficha" id="<?= e($slug) ?>" data-slug="<?= e($slug) ?>" data-cat="<?= e($catKey) ?>" data-name="<?= e(mb_strtolower($p['nombre'])) ?>" data-price="<?= e((string) $precio) ?>" data-stock="<?= $stock ?>" data-feat="0" data-order="0">
-    <?php if ($fotos): ?>
-    <div class="thumb thumb-<?= e($catKey) ?> has-img"><img src="<?= e($fotos[0]) ?>" alt="<?= e($p['nombre']) ?>" width="800" height="800" decoding="async" fetchpriority="high"></div>
-    <?php else: ?>
-    <div class="thumb thumb-<?= e($catKey) ?>" role="img" aria-label="<?= e($p['nombre']) ?>"><span class="ph">Foto pendiente</span></div>
-    <?php endif; ?>
-    <div class="card-body">
-      <p class="card-cat"><?= e($p['categoria']) ?><?= $marca !== '' ? ' · ' . e($marca) : '' ?></p>
-      <h1><?= e($p['nombre']) ?></h1>
-      <?php if (!empty($b['s'])): ?><ul class="specs"><?php foreach ($b['s'] as $s): ?><li><?= e($s) ?></li><?php endforeach; ?></ul><?php endif; ?>
-      <?php if ($desc !== ''): ?><div class="ficha-desc"><?php foreach (preg_split('/\R{2,}/u', $desc) as $par): ?><p><?= nl2br(e($par)) ?></p><?php endforeach; ?></div><?php endif; ?>
-      <div class="card-foot">
-        <div class="prices"><p class="price"><span>$</span><?= $money($precio) ?></p><p class="price-alt" hidden></p></div>
-        <p class="stock"><?= $stock > 0 ? $stock . ($stock === 1 ? ' disponible' : ' disponibles') : 'Agotado' ?></p>
+  <nav class="crumbs" aria-label="Ruta"><a href="/">Inicio</a><span aria-hidden="true">/</span><a href="/catalogo/">Catálogo</a><span aria-hidden="true">/</span><a href="/catalogo/?cat=iluminacion">Iluminación</a><span aria-hidden="true">/</span><span aria-current="page">NEEWER BASICS GC21B 21 W bicolor inflable</span></nav>
+  <article class="card ficha" id="neewer-gc21b" data-slug="neewer-gc21b" data-cat="iluminacion" data-name="neewer basics gc21b 21 w bicolor inflable" data-price="104" data-stock="1" data-feat="0" data-order="0">
+        <div class="thumb thumb-iluminacion has-img"><img src="/img/neewer-gc21b.webp" alt="NEEWER BASICS GC21B 21 W bicolor inflable" width="800" height="800" decoding="async" fetchpriority="high"></div>
+        <div class="card-body">
+      <p class="card-cat">Iluminación · NEEWER</p>
+      <h1>NEEWER BASICS GC21B 21 W bicolor inflable</h1>
+      <ul class="specs"><li>21 W</li><li>Bicolor</li><li>Inflable</li></ul>      <div class="ficha-desc"><p>Luz de relleno LED bicolor inflable de mano NEEWER BASICS GC21B de 21 W, 90 cm inflada y 320 LED. CRI 95, temperatura de 2700 a 6500 K y hasta 1300 lux a 0,5 m. Batería de 2500 mAh con 50 min al 100 % y carga USB-C. Pesa 260 g e incluye base magnética, cable USB-C y bolsa.</p></div>      <div class="card-foot">
+        <div class="prices"><p class="price"><span>$</span>104</p><p class="price-alt" hidden></p></div>
+        <p class="stock">1 disponible</p>
       </div>
-      <button class="add" type="button" data-slug="<?= e($slug) ?>"<?= $stock > 0 ? '' : ' disabled' ?>><?= $stock > 0 ? 'Agregar al carrito' : 'Agotado' ?></button>
-      <a class="btn btn-wa btn-block" href="https://wa.me/<?= $WA ?>?text=<?= rawurlencode('Hola, quiero información sobre: ' . $p['nombre']) ?>" target="_blank" rel="noopener">Preguntar por WhatsApp</a>
-      <p class="ficha-nota">SKU <?= e($p['sku']) ?> · Precio en USD; en bolívares a tasa BCV. Delivery en San Juan de los Morros y envíos a toda Venezuela.</p>
+      <button class="add" type="button" data-slug="neewer-gc21b">Agregar al carrito</button>
+      <a class="btn btn-wa btn-block" href="https://wa.me/584127782492?text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%3A%20NEEWER%20BASICS%20GC21B%2021%20W%20bicolor%20inflable" target="_blank" rel="noopener">Preguntar por WhatsApp</a>
+      <p class="ficha-nota">SKU CP-007 · Precio en USD; en bolívares a tasa BCV. Delivery en San Juan de los Morros y envíos a toda Venezuela.</p>
     </div>
   </article>
 </div></main>
@@ -162,7 +89,6 @@ header('Content-Type: text/html; charset=utf-8');
     <p class="note">Se abrirá WhatsApp con tu pedido. Los datos de pago se envían solo por ese chat.</p>
   </div>
 </aside>
-<script src="/app.js?v=02819d15" defer></script>
+<script src="/app.js?v=80fec01b" defer></script>
 </body>
 </html>
-

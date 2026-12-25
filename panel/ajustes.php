@@ -26,6 +26,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             flash('ok', 'Ajustes de precio guardados. Todos los precios se recalcularon.');
             ir('ajustes.php');
         }
+    } elseif ($accion === 'publicar') {
+        try {
+            $n = publicar_tienda();
+            flash('ok', "Tienda publicada: precios, tasa, pausas y $n fichas de producto al día.");
+        } catch (Throwable $t) {
+            error_log('CTRL+ publicar: ' . $t->getMessage());
+            flash('bad', 'No se pudo publicar la tienda: revisa permisos de escritura en la carpeta del sitio.');
+        }
     } elseif ($accion === 'bcv') {
         $t = actualizar_tasa_bcv(true);
         if ($t) {
@@ -94,5 +102,12 @@ cabecera('Precios y tasa', $u, 'ajustes.php');
     </tbody></table>
   </form>
 </div>
+<?php $pub = @json_decode((string) @file_get_contents(raiz_sitio() . '/datos/tienda.json'), true); ?>
+<section class="panel">
+  <h2>Tienda pública</h2>
+  <p>La tienda lee precios, stock, pausas, fotos y la tasa desde archivos que el panel publica solo después de cada cambio.
+     Última publicación: <strong><?= !empty($pub['generado']) ? e(date('d/m/Y H:i', strtotime($pub['generado']))) : 'nunca' ?></strong>.</p>
+  <form method="post" action="ajustes.php"><?= csrf_field() ?><input type="hidden" name="accion" value="publicar"><button class="btn sec" type="submit">Publicar tienda ahora</button></form>
+</section>
 <form id="f-bcv" method="post" action="ajustes.php" hidden><?= csrf_field() ?><input type="hidden" name="accion" value="bcv"></form>
 <?php pie($u);

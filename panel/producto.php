@@ -14,6 +14,12 @@ function slug(string $s): string
     return trim(substr(preg_replace('/[^a-z0-9]+/', '-', $s), 0, 80), '-');
 }
 
+function siguiente_sku(): string
+{
+    $max = (int) q("SELECT COALESCE(MAX(CAST(SUBSTRING(sku, 4) AS UNSIGNED)), 0) FROM productos WHERE sku REGEXP '^CP-[0-9]+$'")->fetchColumn();
+    return sprintf('CP-%03d', $max + 1);
+}
+
 $errores = [];
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $accion = txt('accion', 20);
@@ -33,6 +39,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             [txt('marca', 60), txt('descripcion', DESC_MAX), txt('meta_descripcion', 170)]);
         $catId = ent('categoria_id');
         $catNueva = txt('categoria_nueva', 60);
+        // SKU automático para productos nuevos: sigue la serie CP-### sin repetir
+        if ($datos['sku'] === '' && !$p) $datos['sku'] = siguiente_sku();
         if (!preg_match('/^[A-Z0-9-]{2,20}$/', $datos['sku'])) $errores[] = 'SKU: solo letras, números y guiones (ej. CP-015).';
         if ($datos['nombre'] === '') $errores[] = 'El nombre es obligatorio.';
         if ($datos['costo_usd'] === null || $datos['costo_usd'] < 0) $errores[] = 'Costo en USD no válido.';
@@ -127,7 +135,7 @@ cabecera($p ? $p['nombre'] : 'Nuevo producto', $u, 'productos.php');
 <form class="panel" method="post" action="producto.php<?= $p ? '?id=' . $id : '' ?>">
   <?= csrf_field() ?><input type="hidden" name="accion" value="guardar">
   <div class="row">
-    <div><label for="sku">SKU</label><input id="sku" name="sku" required maxlength="20" value="<?= $v('sku') ?>" placeholder="CP-015"></div>
+    <div><label for="sku">SKU</label><input id="sku" name="sku"<?= $p ? ' required' : '' ?> maxlength="20" value="<?= $v('sku') ?>" placeholder="<?= $p ? '' : 'Automático: ' . e(siguiente_sku()) ?>"></div>
     <div class="ancho2"><label for="nombre">Nombre</label><input id="nombre" name="nombre" required maxlength="160" value="<?= $v('nombre') ?>"></div>
   </div>
   <div class="row">

@@ -15,7 +15,7 @@
   } catch (e) {}
 
   var $ = function (id) { return document.getElementById(id); };
-  var applyCatalog = null, setPhotos = function () {};
+  var applyCatalog = null, addCard = null, setPhotos = function () {};
   var drawer = $("drawer"), scrim = $("scrim"), lines = $("lines");
 
   function money(v) { v = Math.round(v * 100) / 100; return v % 1 === 0 ? String(v) : v.toFixed(2).replace(".", ","); }
@@ -185,6 +185,26 @@
     $("reset").onclick = function () { current = "all"; qIn.value = ""; apply(); qIn.focus(); };
     apply();
     applyCatalog = apply;
+    // Tarjeta para productos creados en el panel después de generar la tienda
+    addCard = function (k, x) {
+      var mk = function (tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
+      var name = String(x.n).slice(0, 160), catName = String(x.c || "").slice(0, 60), catKey = "";
+      links.forEach(function (l) { if (l.firstChild && l.firstChild.textContent === catName) catKey = l.getAttribute("data-f"); });
+      var c = mk("article", "card");
+      c.setAttribute("data-slug", k); c.setAttribute("data-cat", catKey); c.setAttribute("data-name", (name + " " + catName).toLowerCase());
+      c.setAttribute("data-price", +x.p || 0); c.setAttribute("data-stock", +x.s || 0); c.setAttribute("data-feat", "0"); c.setAttribute("data-order", "999");
+      var th = mk("div", "thumb" + (catKey ? " thumb-" + catKey : ""));
+      th.appendChild(mk("span", "ph", "Foto pendiente")); c.appendChild(th);
+      var body = mk("div", "card-body");
+      body.appendChild(mk("p", "card-cat", catName));
+      var h = mk("h3"), a = mk("a", "", name); a.href = "/producto/" + k + "/"; h.appendChild(a); body.appendChild(h);
+      var foot = mk("div", "card-foot"), pr = mk("div", "prices"), p1 = mk("p", "price");
+      p1.appendChild(mk("span", "", "$")); p1.appendChild(document.createTextNode(String(+x.p || 0)));
+      var p2 = mk("p", "price-alt"); p2.hidden = true; pr.appendChild(p1); pr.appendChild(p2); foot.appendChild(pr);
+      foot.appendChild(mk("p", "stock", "")); body.appendChild(foot);
+      var add = mk("button", "add", "Agregar al carrito"); add.type = "button"; add.setAttribute("data-slug", k); body.appendChild(add);
+      c.appendChild(body); grid.appendChild(c); cards.push(c);
+    };
   }
 
   // Precios en la moneda elegida
@@ -211,7 +231,7 @@
 
   // Datos en vivo del panel: precio, stock, productos pausados y tasa BCV (sin costos ni márgenes).
   // Si el panel no responde, la tienda sigue funcionando con los precios publicados.
-  if (window.fetch) fetch("/panel/publico.php", { credentials: "omit", headers: { Accept: "application/json" } })
+  if (window.fetch) fetch("/datos/tienda.json", { cache: "no-cache", credentials: "omit" })
     .then(function (r) { if (!r.ok) throw 0; return r.json(); })
     .then(function (d) { if (d && typeof d === "object") applyLive(d); })
     .catch(function () {});
@@ -223,6 +243,10 @@
       var f = String(d.tasa.fecha || "").split("-"); RATE_DATE = f.length === 3 ? f[2] + "/" + f[1] : "";
       if (curBox) curBox.hidden = false;
     }
+    if (addCard) Object.keys(live).forEach(function (k) {
+      var x = live[k];
+      if (/^[a-z0-9-]{1,80}$/.test(k) && x && !x.off && typeof x.n === "string" && x.p > 0 && !document.querySelector('.card[data-slug="' + k + '"]')) addCard(k, x);
+    });
     document.querySelectorAll(".card").forEach(function (c) {
       var k = c.getAttribute("data-slug"), x = live[k];
       if (!x) return;

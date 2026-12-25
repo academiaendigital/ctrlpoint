@@ -144,3 +144,5 @@ fieldset.seo { padding: 14px; margin: 12px 0 }
 fieldset.seo legend { font-weight: 700; padding: 0 6px }
 textarea { width: 100%; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px; resize: vertical }
 .largo { color: var(--bad) }
+.btn.ico { width: 36px; height: 36px; padding: 0; display: inline-grid; place-items: center }
+.btn.ico svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }

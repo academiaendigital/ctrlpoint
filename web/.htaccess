@@ -9,9 +9,6 @@ DirectoryIndex index.html
   RewriteCond %{HTTPS} !=on
   RewriteCond %{HTTP:X-Forwarded-Proto} !https
   RewriteRule ^ https://controlinnovation.com%{REQUEST_URI} [L,R=301]
-  # Ficha de cada producto: /producto/<slug>/ (la genera producto.php con datos del panel)
-  RewriteRule ^producto/([a-z0-9-]{1,80})$ /producto/$1/ [L,R=301]
-  RewriteRule ^producto/([a-z0-9-]{1,80})/$ producto.php?s=$1 [L,QSA]
   # Bloquea archivos ocultos y de respaldo
   RewriteRule (^|/)\.(?!well-known/) - [F]
   RewriteRule \.(sql|bak|env|ini|log|py|md)$ - [F,NC]
@@ -28,7 +25,7 @@ DirectoryIndex index.html
   <FilesMatch "\.(css|js|svg|png|webp|woff2)$">
     Header set Cache-Control "public, max-age=604800"
   </FilesMatch>
-  <FilesMatch "\.html$">
+  <FilesMatch "\.(html|json|xml)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>

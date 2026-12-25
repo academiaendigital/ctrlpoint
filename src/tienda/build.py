@@ -388,8 +388,8 @@ CAT_TITLE = f"Catálogo de productos | {STORE} {CITY}"
 CAT_DESC = f"Catálogo completo de {STORE}: {len(P)} productos de iluminación, audio, teclados, trípodes, almacenamiento y tabletas gráficas con precio y stock. Pedidos por WhatsApp, delivery en {CITY} y envíos nacionales."
 page(os.path.join(SITE, "catalogo", "index.html"), "../", CAT_TITLE, CAT_DESC, DOMAIN + "/catalogo/", jsonld_cat, CATALOG)
 
-# Ficha de producto (PHP en el hosting): /producto/<slug>/ -> producto.php?s=<slug>
-_tpl = os.path.join(os.path.dirname(__file__), "producto.tpl.php")
+# Ficha de producto en HTML estático: /producto/<slug>/index.html
+# El panel la regenera (panel/app/fichas.php) cada vez que cambia algo; aquí se crea la primera versión.
 _main = open(os.path.join(os.path.dirname(__file__), "producto.main.php"), encoding="utf-8").read()
 _tmp = os.path.join(OUT, "producto.html")
 page(_tmp, "/", "%%T%%", "%%D%%", "%%U%%", "%%LD%%",
@@ -397,15 +397,23 @@ page(_tmp, "/", "%%T%%", "%%D%%", "%%U%%", "%%LD%%",
 _html = open(_tmp, encoding="utf-8").read()
 _html = (_html.replace(f'<meta property="og:image" content="{DOMAIN}/og.png">', '<meta property="og:image" content="<?= e($img) ?>">')
               .replace('<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n', '')
-              .replace(f'<meta property="og:image:alt" content="Logo de {STORE}">', '<meta property="og:image:alt" content="<?= e($p[\'nombre\']) ?>">')
+              .replace(f'<meta property="og:image:alt" content="Logo de {STORE}">', '<meta property="og:image:alt" content="<?= e($p[\'nombre\']) ?>">\n<meta name="generator" content="ctrlp-ficha">')
               .replace('<meta property="og:type" content="website">', '<meta property="og:type" content="product">')
               .replace("%%T%%", "<?= e($titulo) ?>").replace("%%D%%", "<?= e($meta) ?>").replace("%%U%%", "<?= e($url) ?>")
               .replace("%%LD%%", "<?= $ldJson ?>").replace("%%MAIN%%", _main.rstrip()))
 assert "%%" not in _html
-_base = json.dumps({x[0]: {"c": x[2], "m": MARCA[x[0]], "s": x[5], "d": x[6]} for x in P}, ensure_ascii=False)
-assert "\nJSON" not in _base
-open(os.path.join(SITE, "producto.php"), "w", encoding="utf-8").write(
-    open(_tpl, encoding="utf-8").read().replace("%%BASE%%", _base).replace("%%WA%%", WA).replace("%%PAGE%%", _html.rstrip()) + "\n")
+PANEL_APP = os.path.join(ROOT, "panel", "app")
+open(os.path.join(PANEL_APP, "ficha_plantilla.php"), "w", encoding="utf-8").write(
+    "<?php /* Generado por src/tienda/build.py: no editar a mano. Variables: ver render_ficha() en fichas.php */ ?>\n" + _html)
+open(os.path.join(PANEL_APP, "ficha_base.json"), "w", encoding="utf-8").write(
+    json.dumps({x[0]: {"c": x[2], "m": MARCA[x[0]], "s": x[5], "d": x[6]} for x in P}, ensure_ascii=False, indent=0))
+# Primera versión estática de las 21 fichas (datos del catálogo; el panel las reemplaza al publicar)
+import re, subprocess
+SKU = dict((m[1], m[0]) for m in re.findall(r"\('(CP-\d+)', '([a-z0-9-]+)'", open(os.path.join(ROOT, "db", "seed_productos.sql"), encoding="utf-8").read()))
+_rows = [{"sku": SKU.get(x[0], ""), "slug": x[0], "nombre": x[1], "categoria": catname[x[2]], "precio": float(sale(x[3])), "stock": x[4],
+          "marca": MARCA[x[0]], "descripcion": x[6], "meta_descripcion": "",
+          "fotos": [f"/img/{x[0]}.webp"] if has_img(x[0]) else []} for x in P]
+subprocess.run(["php", os.path.join(PANEL_APP, "fichas_cli.php"), SITE], input=json.dumps(_rows, ensure_ascii=False).encode(), check=True)
 
 # Textos SEO para la base del hosting: solo llena lo que esté vacío (no pisa lo editado en el panel)
 def _sql(v):
@@ -483,10 +491,7 @@ DirectoryIndex index.html
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
-""" + REDIRECTS + """  # Ficha de cada producto: /producto/<slug>/ (la genera producto.php con datos del panel)
-  RewriteRule ^producto/([a-z0-9-]{1,80})$ /producto/$1/ [L,R=301]
-  RewriteRule ^producto/([a-z0-9-]{1,80})/$ producto.php?s=$1 [L,QSA]
-  # Bloquea archivos ocultos y de respaldo
+""" + REDIRECTS + """  # Bloquea archivos ocultos y de respaldo
   RewriteRule (^|/)\\.(?!well-known/) - [F]
   RewriteRule \\.(sql|bak|env|ini|log|py|md)$ - [F,NC]
 </IfModule>
@@ -501,7 +506,7 @@ DirectoryIndex index.html
   <FilesMatch "\\.(css|js|svg|png|webp|woff2)$">
     Header set Cache-Control "public, max-age=604800"
   </FilesMatch>
-  <FilesMatch "\\.html$">
+  <FilesMatch "\\.(html|json|xml)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>
