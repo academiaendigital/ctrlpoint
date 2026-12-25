@@ -13,7 +13,11 @@ os.makedirs(SITE, exist_ok=True)
 STORE = "CTRL+"
 CITY = "San Juan de los Morros"
 HOURS = "Lunes a sábado, 8:00 a. m. a 6:00 p. m."
-DOMAIN = "https://www.tudominio.com"  # provisional: reemplazar al tener dominio
+DOMAIN = "https://controlinnovation.com"  # dominio real (sin www), confirmado 2026-12-25
+HOST = DOMAIN.split("://", 1)[1]
+# HTTPS forzado + HSTS solo cuando el certificado SSL del hosting ya funciona.
+# CTRL_SSL=0 genera un .htaccess sin forzar HTTPS (para subir antes de activar AutoSSL).
+SSL = os.environ.get("CTRL_SSL", "1") != "0"
 WA = "584127782492"
 WA_TXT = "0412-778-2492"
 
@@ -383,7 +387,7 @@ open(os.path.join(SITE, "404.html"), "w", encoding="utf-8").write(f'''<!doctype 
 </head><body><main><h1>404</h1><p>Esta página no existe.</p><a href="/">Volver a la tienda</a></main></body></html>
 ''')
 open(os.path.join(SITE, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {DOMAIN}/sitemap.xml\n")
-open(os.path.join(SITE, "sitemap.xml"), "w").write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>{DOMAIN}/</loc><lastmod>2026-10-23</lastmod></url>\n  <url><loc>{DOMAIN}/catalogo/</loc><lastmod>2026-10-23</lastmod></url>\n</urlset>\n')
+open(os.path.join(SITE, "sitemap.xml"), "w").write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>{DOMAIN}/</loc><lastmod>2026-12-25</lastmod></url>\n  <url><loc>{DOMAIN}/catalogo/</loc><lastmod>2026-12-25</lastmod></url>\n</urlset>\n')
 # Cabeceras de seguridad (Cloudflare Pages y Netlify leen _headers)
 open(os.path.join(SITE, "_headers"), "w").write("""/*
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; object-src 'none'; upgrade-insecure-requests
@@ -395,24 +399,37 @@ open(os.path.join(SITE, "_headers"), "w").write("""/*
 """)
 
 # Apache (HostGator y otros hostings compartidos con cPanel): HTTPS, cabeceras, caché y 404
+if SSL:
+    REDIRECTS = f"""  # www -> sin www y http -> https (dominio canónico {DOMAIN})
+  RewriteCond %{{HTTP_HOST}} ^www\\. [NC,OR]
+  RewriteCond %{{HTTPS}} !=on
+  RewriteCond %{{HTTP:X-Forwarded-Proto}} !https
+  RewriteRule ^ https://{HOST}%{{REQUEST_URI}} [L,R=301]
+"""
+    HSTS = '  Header always set Strict-Transport-Security "max-age=31536000"\n'
+    UIR = "; upgrade-insecure-requests"
+else:
+    REDIRECTS = f"""  # Sin SSL todavía: solo www -> sin www, conservando http/https.
+  # Cuando el candado funcione, sube la versión con SSL (fuerza HTTPS y HSTS).
+  RewriteCond %{{HTTP_HOST}} ^www\\. [NC]
+  RewriteRule ^ %{{REQUEST_SCHEME}}://{HOST}%{{REQUEST_URI}} [L,R=301]
+"""
+    HSTS = ""
+    UIR = ""
 open(os.path.join(SITE, ".htaccess"), "w").write("""Options -Indexes
 ErrorDocument 404 /404.html
 DirectoryIndex index.html
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteCond %{HTTPS} !=on
-  RewriteCond %{HTTP:X-Forwarded-Proto} !https
-  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-  # Bloquea archivos ocultos y de respaldo
+""" + REDIRECTS + """  # Bloquea archivos ocultos y de respaldo
   RewriteRule (^|/)\\.(?!well-known/) - [F]
   RewriteRule \\.(sql|bak|env|ini|log|py|md)$ - [F,NC]
 </IfModule>
 
 <IfModule mod_headers.c>
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; object-src 'none'; upgrade-insecure-requests"
-  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
-  Header always set X-Content-Type-Options "nosniff"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; object-src 'none'""" + UIR + """"
+""" + HSTS + """  Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "DENY"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
