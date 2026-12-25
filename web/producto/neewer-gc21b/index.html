@@ -21,7 +21,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Manrope:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="/styles.css?v=0fa2afc1">
+<link rel="stylesheet" href="/styles.css?v=aec89862">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://controlinnovation.com/"},{"@type":"ListItem","position":2,"name":"Catálogo","item":"https://controlinnovation.com/catalogo/"},{"@type":"ListItem","position":3,"name":"NEEWER BASICS GC21B 21 W bicolor inflable","item":"https://controlinnovation.com/producto/neewer-gc21b/"}]},{"@type":"Product","name":"NEEWER BASICS GC21B 21 W bicolor inflable","description":"Luz de relleno LED bicolor inflable de mano NEEWER BASICS GC21B de 21 W, 90 cm inflada y 320 LED. CRI 95, temperatura de 2700 a 6500 K y hasta 1300 lux a 0,5 m. Batería de 2500 mAh con 50 min al 100 % y carga USB-C. Pesa 260 g e incluye base magnética, cable USB-C y bolsa.","sku":"CP-007","category":"Iluminación","url":"https://controlinnovation.com/producto/neewer-gc21b/","image":["https://controlinnovation.com/img/neewer-gc21b.webp"],"brand":{"@type":"Brand","name":"NEEWER"},"offers":{"@type":"Offer","price":"104.00","priceCurrency":"USD","url":"https://controlinnovation.com/producto/neewer-gc21b/","availability":"https://schema.org/InStock","itemCondition":"https://schema.org/NewCondition","seller":{"@id":"https://controlinnovation.com/#tienda"}}}]}</script>
 </head>
 <body>
@@ -103,10 +103,14 @@
       <label for="g-name">Nombre y apellido de quien recibe</label><input id="g-name" type="text" maxlength="80" autocomplete="name">
       <div class="two"><div><label for="g-ci">Cédula</label><input id="g-ci" type="text" maxlength="15" autocapitalize="characters" placeholder="V-12345678"></div>
       <div><label for="g-tel">Teléfono</label><input id="g-tel" type="tel" maxlength="20" autocomplete="tel" placeholder="0412-1234567"></div></div>
-      <div class="two"><div><label for="g-state">Estado</label><select id="g-state"><option value="">Elige…</option><option>Amazonas</option><option>Anzoátegui</option><option>Apure</option><option>Aragua</option><option>Barinas</option><option>Bolívar</option><option>Carabobo</option><option>Cojedes</option><option>Delta Amacuro</option><option>Distrito Capital</option><option>Falcón</option><option>Guárico</option><option>La Guaira</option><option>Lara</option><option>Mérida</option><option>Miranda</option><option>Monagas</option><option>Nueva Esparta</option><option>Portuguesa</option><option>Sucre</option><option>Táchira</option><option>Trujillo</option><option>Yaracuy</option><option>Zulia</option></select></div>
-      <div><label for="c-city">Ciudad</label><input id="c-city" type="text" maxlength="60" autocomplete="address-level2" placeholder="Ej.: Maracay"></div></div>
+      <label for="g-mail">Correo electrónico</label><input id="g-mail" type="email" maxlength="120" autocomplete="email" placeholder="tucorreo@ejemplo.com">
+      <div class="two"><div><label for="g-country">País</label><select id="g-country" autocomplete="country-name"><option>Venezuela</option></select></div>
+      <div><label for="g-state">Estado</label><select id="g-state" autocomplete="address-level1"><option value="">Elige…</option><option>Amazonas</option><option>Anzoátegui</option><option>Apure</option><option>Aragua</option><option>Barinas</option><option>Bolívar</option><option>Carabobo</option><option>Cojedes</option><option>Delta Amacuro</option><option>Distrito Capital</option><option>Falcón</option><option>Guárico</option><option>La Guaira</option><option>Lara</option><option>Mérida</option><option>Miranda</option><option>Monagas</option><option>Nueva Esparta</option><option>Portuguesa</option><option>Sucre</option><option>Táchira</option><option>Trujillo</option><option>Yaracuy</option><option>Zulia</option></select></div></div>
+      <label for="c-city">Ciudad</label><select id="c-city" autocomplete="address-level2" disabled><option value="">Elige primero el estado</option></select>
+      <div id="city-otra-box" hidden><label for="c-city-otra">Escribe tu ciudad</label><input id="c-city-otra" type="text" maxlength="60" autocomplete="address-level2"></div>
       <label for="c-courier">Empresa de envío</label><select id="c-courier"><option>Zoom</option><option>MRW</option><option>Tealca</option></select>
-      <label for="g-office">Oficina de la empresa o dirección de entrega</label><input id="g-office" type="text" maxlength="150" placeholder="Ej.: Zoom Las Delicias, Maracay">
+      <label for="g-office">Sucursal de <span id="office-co">Zoom</span> donde quieres recibir</label><input id="g-office" type="text" maxlength="150" placeholder="Nombre o dirección de la oficina">
+      <p class="hint">¿No sabes cuál? Búscala en el <a id="office-link" href="https://zoom.red/" target="_blank" rel="noopener">sitio oficial de Zoom ↗</a></p>
       <p class="hint" id="city-hint">Completa los datos de la guía para finalizar el pedido.</p>
     </div>
     <p class="total"><span>Total</span><strong id="total">$0</strong></p><small class="total-alt" id="total-alt" hidden></small>
@@ -114,6 +118,6 @@
     <p class="note">Se abrirá WhatsApp con tu pedido. Los datos de pago se envían solo por ese chat.</p>
   </div>
 </aside>
-<script src="/app.js?v=0fa2afc1" defer></script>
+<script src="/app.js?v=aec89862" defer></script>
 </body>
 </html>

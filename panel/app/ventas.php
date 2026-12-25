@@ -36,6 +36,11 @@ function crear_venta(array $d, array $items, string $metodoPago, int $uid): int
              $d['envio_ciudad'] ?: null, $d['envio_direccion'] ?: null, $d['envio_tipo'] === 'nacional' ? $d['envio_empresa'] : null, $d['nota'] ?: null, $uid]);
         $vid = (int) $pdo->lastInsertId();
         q('UPDATE ventas SET codigo = ? WHERE id = ?', [sprintf('CP-%04d', $vid), $vid]);
+        if (ventas_cliente_disponible()) {
+            $nac = $d['envio_tipo'] === 'nacional';
+            q('UPDATE ventas SET cliente_cedula = ?, cliente_correo = ?, envio_estado = ?, envio_sucursal = ? WHERE id = ?',
+                [($d['cedula'] ?? '') ?: null, ($d['correo'] ?? '') ?: null, $nac ? (($d['envio_estado'] ?? '') ?: null) : null, $nac ? (($d['envio_sucursal'] ?? '') ?: null) : null, $vid]);
+        }
         foreach ($renglones as [$pid, $cant, $precio, $costo]) {
             q('INSERT INTO venta_items (venta_id, producto_id, cantidad, precio_unit_usd, costo_unit_usd) VALUES (?,?,?,?,?)', [$vid, $pid, $cant, $precio, $costo]);
         }
@@ -47,6 +52,30 @@ function crear_venta(array $d, array $items, string $metodoPago, int $uid): int
     }
     bitacora(sprintf('Creó venta CP-%04d por %s', $vid, usd($total)), $uid);
     return $vid;
+}
+
+/** true cuando ya se importó migracion-2026-12-clientes.sql (cédula, correo, estado y sucursal). */
+function ventas_cliente_disponible(): bool
+{
+    static $ok = null;
+    if ($ok === null) {
+        try { q('SELECT cliente_cedula, cliente_correo, envio_estado, envio_sucursal FROM ventas LIMIT 1'); $ok = true; }
+        catch (Throwable) { $ok = false; }
+    }
+    return $ok;
+}
+
+/** Ciudades por estado (capitales de estado y municipio; ver src/tienda/ve_ciudades.json). */
+function ciudades_ve(): array
+{
+    static $c = null;
+    return $c ??= (json_decode((string) @file_get_contents(__DIR__ . '/ve_ciudades.json'), true) ?: []);
+}
+
+function cedula_limpia(string $v): string
+{
+    $v = strtoupper(preg_replace('/[^VEJGPvejgp0-9-]/', '', $v));
+    return preg_match('/\d{6,}/', $v) ? substr($v, 0, 15) : '';
 }
 
 function moneda_de(string $metodo): string

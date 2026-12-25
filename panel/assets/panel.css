@@ -245,3 +245,4 @@ table.inv tr:hover td.foto img { transform: scale(1.12) rotate(-2deg); box-shado
 table:not(.inv) td.acc { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end }
 table:not(.inv) td.acc form.inline { margin: 0 }
 .btn.chico svg.i { margin-right: 2px }
+.row > div.quitar { flex: 0 0 auto; justify-content: center }

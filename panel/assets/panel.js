@@ -58,3 +58,50 @@
   var f = function () { n.textContent = m.value.length; n.parentNode.classList.toggle('largo', m.value.length > 155); };
   m.addEventListener('input', f); f();
 })();
+
+// Nueva venta: filas de productos dinámicas y campos de entrega según el tipo
+(function () {
+  'use strict';
+  var box = document.getElementById('items'), add = document.getElementById('agregar-item');
+  if (box && add) {
+    var max = parseInt(add.getAttribute('data-max'), 10) || 30;
+    var sync = function () {
+      var rows = box.querySelectorAll('.item');
+      rows.forEach(function (r) { var b = r.querySelector('[data-quitar]'); if (b) b.hidden = rows.length < 2; });
+      add.disabled = rows.length >= max;
+    };
+    add.addEventListener('click', function () {
+      var src = box.querySelector('.item'); if (!src) return;
+      var row = src.cloneNode(true);
+      row.querySelector('select').value = '0';
+      row.querySelector('input').value = '1';
+      box.appendChild(row); sync();
+      row.querySelector('select').focus();
+    });
+    box.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-quitar]'); if (!b) return;
+      var rows = box.querySelectorAll('.item');
+      if (rows.length > 1) { b.closest('.item').remove(); sync(); }
+    });
+    sync();
+  }
+  var tipo = document.getElementById('envio_tipo');
+  if (tipo) {
+    var vis = function () {
+      document.querySelectorAll('[data-envio]').forEach(function (el) { el.hidden = el.getAttribute('data-envio') !== tipo.value; });
+    };
+    tipo.addEventListener('change', vis); vis();
+  }
+  // Ciudades sugeridas según el estado (se puede escribir otra)
+  document.querySelectorAll('input[data-ciudades]').forEach(function (inp) {
+    var data = {}; try { data = JSON.parse(inp.getAttribute('data-ciudades')) || {}; } catch (e) {}
+    var est = document.getElementById(inp.getAttribute('data-estado'));
+    var dl = document.getElementById(inp.getAttribute('list'));
+    if (!est || !dl) return;
+    var fill = function () {
+      dl.textContent = '';
+      (data[est.value] || []).forEach(function (c) { var o = document.createElement('option'); o.value = c; dl.appendChild(o); });
+    };
+    est.addEventListener('change', fill); fill();
+  });
+})();

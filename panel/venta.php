@@ -98,7 +98,8 @@ cabecera($v['codigo'], $u, 'ventas.php');
 <div class="grid2">
   <div class="panel">
     <h2>Pedido</h2>
-    <p><strong><?= e($v['cliente']) ?></strong> <?= $v['telefono'] ? '· ' . e($v['telefono']) : '' ?><br>
+    <p><strong><?= e($v['cliente']) ?></strong> <?= !empty($v['cliente_cedula']) ? '· C.I. ' . e($v['cliente_cedula']) : '' ?> <?= $v['telefono'] ? '· ' . e($v['telefono']) : '' ?>
+      <?= !empty($v['cliente_correo']) ? '· <a href="mailto:' . e($v['cliente_correo']) . '">' . e($v['cliente_correo']) . '</a>' : '' ?><br>
       <span class="hint">Creado <?= e(date('d/m/Y H:i', strtotime($v['creado']))) ?></span></p>
     <table class="mini"><thead><tr><th>Producto</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Subtotal</th></tr></thead><tbody>
       <?php foreach ($items as $i): ?><tr><td><?= e($i['nombre']) ?> <span class="hint mono"><?= e($i['sku']) ?></span></td><td class="num"><?= (int) $i['cantidad'] ?></td><td class="num"><?= usd($i['precio_unit_usd']) ?></td><td class="num"><?= usd($i['cantidad'] * $i['precio_unit_usd']) ?></td></tr><?php endforeach; ?>
@@ -108,7 +109,7 @@ cabecera($v['codigo'], $u, 'ventas.php');
       <tr><td colspan="3" class="hint">Ganancia</td><td class="num hint"><?= usd((float) $v['total_usd'] - $costo) ?></td></tr>
     </tfoot></table>
     <p>Entrega: <strong><?= e(['retiro' => 'Retiro en tienda', 'delivery' => 'Delivery local', 'nacional' => 'Envío nacional'][$v['envio_tipo']]) ?></strong>
-      <?= $v['envio_tipo'] === 'nacional' ? '· ' . e($v['envio_empresa']) . ' · ' . e($v['envio_ciudad']) : '' ?>
+      <?= $v['envio_tipo'] === 'nacional' ? '· ' . e($v['envio_empresa']) . ' · ' . e($v['envio_ciudad']) . (!empty($v['envio_estado']) ? ', ' . e($v['envio_estado']) : '') . (!empty($v['envio_sucursal']) ? ' · Sucursal: ' . e($v['envio_sucursal']) : '') : '' ?>
       <?= $v['envio_tipo'] === 'delivery' ? '· ' . e($v['envio_direccion']) : '' ?></p>
     <?php if ($v['nota']): ?><p class="hint">Nota: <?= e($v['nota']) ?></p><?php endif; ?>
 
@@ -178,13 +179,13 @@ cabecera($v['codigo'], $u, 'ventas.php');
       <div class="row">
         <div><label for="empresa">Empresa</label><select id="empresa" name="empresa"><?= opciones(EMPRESAS_ENVIO, $v['envio_empresa']) ?></select></div>
         <div><label for="dest_nombre">Destinatario</label><input id="dest_nombre" name="dest_nombre" required maxlength="80" value="<?= e($v['cliente']) ?>"></div>
-        <div><label for="dest_cedula">Cédula</label><input id="dest_cedula" name="dest_cedula" maxlength="15" placeholder="V-12345678"></div>
+        <div><label for="dest_cedula">Cédula</label><input id="dest_cedula" name="dest_cedula" maxlength="15" placeholder="V-12345678" value="<?= e($v['cliente_cedula'] ?? '') ?>"></div>
         <div><label for="dest_telefono">Teléfono</label><input id="dest_telefono" name="dest_telefono" maxlength="20" value="<?= e($v['telefono']) ?>"></div>
       </div>
       <div class="row">
-        <div><label for="dest_estado">Estado</label><select id="dest_estado" name="dest_estado" required><option value="">—</option><?= opciones(ESTADOS_VE, null) ?></select></div>
-        <div><label for="dest_ciudad">Ciudad</label><input id="dest_ciudad" name="dest_ciudad" required maxlength="60" value="<?= e($v['envio_ciudad']) ?>"></div>
-        <div class="ancho2"><label for="dest_direccion">Oficina de la empresa o dirección</label><input id="dest_direccion" name="dest_direccion" maxlength="200"></div>
+        <div><label for="dest_estado">Estado</label><select id="dest_estado" name="dest_estado" required><option value="">—</option><?= opciones(ESTADOS_VE, $v['envio_estado'] ?? null) ?></select></div>
+        <div><label for="dest_ciudad">Ciudad</label><input id="dest_ciudad" name="dest_ciudad" required maxlength="60" value="<?= e($v['envio_ciudad']) ?>" list="ciudades-guia" autocomplete="off" data-estado="dest_estado" data-ciudades="<?= e(json_encode(ciudades_ve(), JSON_UNESCAPED_UNICODE)) ?>"><datalist id="ciudades-guia"></datalist></div>
+        <div class="ancho2"><label for="dest_direccion">Oficina de la empresa o dirección</label><input id="dest_direccion" name="dest_direccion" maxlength="200" value="<?= e($v['envio_sucursal'] ?? '') ?>"></div>
       </div>
       <div class="row">
         <div><label for="modalidad_pago">Flete</label><select id="modalidad_pago" name="modalidad_pago"><?= opciones(['Cobro a destino', 'Pagado en origen'], 'Cobro a destino') ?></select></div>

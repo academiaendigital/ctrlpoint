@@ -162,6 +162,9 @@ count = {k: sum(1 for p in P if p[2] == k) for k, _ in CATS}
 cat_links = f'<li><button type="button" class="cat-link is-on" data-f="all" aria-pressed="true">Todas las categorías<span>{len(P)}</span></button></li>' + "".join(
     f'<li><button type="button" class="cat-link" data-f="{k}" aria-pressed="false">{e(v)}<span>{count[k]}</span></button></li>' for k, v in CATS)
 
+# Estados y ciudades de Venezuela (ver "_fuente" en el archivo)
+CIUDADES = json.load(open(os.path.join(os.path.dirname(__file__), "ve_ciudades.json"), encoding="utf-8"))["estados"]
+CIUDADES_JS = json.dumps(CIUDADES, ensure_ascii=False, separators=(",", ":"))
 PRODUCTS_JS = json.dumps({p[0]: {"n": p[1], "p": float(sale(p[3])), "s": p[4]} for p in P}, ensure_ascii=False)
 
 IG_URL = "https://www.instagram.com/controlmasve/"
@@ -189,7 +192,7 @@ jsonld_cat = json.dumps({
 
 
 CSS = open(os.path.join(os.path.dirname(__file__), "styles.css"), encoding="utf-8").read()
-JS = open(os.path.join(os.path.dirname(__file__), "app.js"), encoding="utf-8").read().replace("__PRODUCTS__", PRODUCTS_JS).replace("__WA__", WA)
+JS = open(os.path.join(os.path.dirname(__file__), "app.js"), encoding="utf-8").read().replace("__PRODUCTS__", PRODUCTS_JS).replace("__CIUDADES__", CIUDADES_JS).replace("__WA__", WA)
 import hashlib
 VER = hashlib.sha256((CSS + JS).encode()).hexdigest()[:8]
 
@@ -273,10 +276,14 @@ DRAWER = f'''<div class="scrim" id="scrim" hidden></div>
       <label for="g-name">Nombre y apellido de quien recibe</label><input id="g-name" type="text" maxlength="80" autocomplete="name">
       <div class="two"><div><label for="g-ci">Cédula</label><input id="g-ci" type="text" maxlength="15" autocapitalize="characters" placeholder="V-12345678"></div>
       <div><label for="g-tel">Teléfono</label><input id="g-tel" type="tel" maxlength="20" autocomplete="tel" placeholder="0412-1234567"></div></div>
-      <div class="two"><div><label for="g-state">Estado</label><select id="g-state"><option value="">Elige…</option><option>Amazonas</option><option>Anzoátegui</option><option>Apure</option><option>Aragua</option><option>Barinas</option><option>Bolívar</option><option>Carabobo</option><option>Cojedes</option><option>Delta Amacuro</option><option>Distrito Capital</option><option>Falcón</option><option>Guárico</option><option>La Guaira</option><option>Lara</option><option>Mérida</option><option>Miranda</option><option>Monagas</option><option>Nueva Esparta</option><option>Portuguesa</option><option>Sucre</option><option>Táchira</option><option>Trujillo</option><option>Yaracuy</option><option>Zulia</option></select></div>
-      <div><label for="c-city">Ciudad</label><input id="c-city" type="text" maxlength="60" autocomplete="address-level2" placeholder="Ej.: Maracay"></div></div>
+      <label for="g-mail">Correo electrónico</label><input id="g-mail" type="email" maxlength="120" autocomplete="email" placeholder="tucorreo@ejemplo.com">
+      <div class="two"><div><label for="g-country">País</label><select id="g-country" autocomplete="country-name"><option>Venezuela</option></select></div>
+      <div><label for="g-state">Estado</label><select id="g-state" autocomplete="address-level1"><option value="">Elige…</option>{"".join(f'<option>{e(x)}</option>' for x in CIUDADES)}</select></div></div>
+      <label for="c-city">Ciudad</label><select id="c-city" autocomplete="address-level2" disabled><option value="">Elige primero el estado</option></select>
+      <div id="city-otra-box" hidden><label for="c-city-otra">Escribe tu ciudad</label><input id="c-city-otra" type="text" maxlength="60" autocomplete="address-level2"></div>
       <label for="c-courier">Empresa de envío</label><select id="c-courier"><option>Zoom</option><option>MRW</option><option>Tealca</option></select>
-      <label for="g-office">Oficina de la empresa o dirección de entrega</label><input id="g-office" type="text" maxlength="150" placeholder="Ej.: Zoom Las Delicias, Maracay">
+      <label for="g-office">Sucursal de <span id="office-co">Zoom</span> donde quieres recibir</label><input id="g-office" type="text" maxlength="150" placeholder="Nombre o dirección de la oficina">
+      <p class="hint">¿No sabes cuál? Búscala en el <a id="office-link" href="https://zoom.red/" target="_blank" rel="noopener">sitio oficial de Zoom ↗</a></p>
       <p class="hint" id="city-hint">Completa los datos de la guía para finalizar el pedido.</p>
     </div>
     <p class="total"><span>Total</span><strong id="total">$0</strong></p><small class="total-alt" id="total-alt" hidden></small>
@@ -499,14 +506,17 @@ f"""<p>En {STORE} usamos tus datos solo para atender tu pedido. Aquí explicamos
 <p>{TIT}, {CITY}, estado Guárico, Venezuela. Contacto: {WA_A}.</p>
 <h2>Qué datos recibimos</h2>
 <ul><li><strong>Lo que nos escribes por WhatsApp</strong>: nombre, teléfono, los productos que pides y los datos del comprobante de pago.</li>
-<li><strong>Para envíos nacionales</strong>: nombre, cédula, teléfono, ciudad y agencia o dirección de destino, que la empresa de envíos exige para la guía.</li></ul>
-<p>Esta página no tiene formularios ni cuentas de usuario, y no recibe datos de tarjetas.</p>
+<li><strong>Para envíos nacionales</strong>: nombre, cédula, teléfono, correo electrónico, estado, ciudad y la sucursal de la empresa de envíos donde quieres recibir, que se necesitan para la guía.</li></ul>
+<p>Los datos que escribes en el carrito no se envían a nuestro servidor: la página los coloca en el mensaje de WhatsApp, y solo nos llegan si tú decides enviarlo. Esta página no tiene cuentas de usuario y no recibe datos de tarjetas.</p>
+<h2>Dónde guardamos tus datos</h2>
+<p>Cuando atendemos tu pedido, lo registramos en nuestro sistema interno de ventas: nombre, teléfono, cédula, correo, destino, productos y estado del pago. Ese sistema está alojado en nuestro proveedor de hosting y solo entran las personas que administran la tienda, con usuario y contraseña propios.</p>
 <h2>Lo que se guarda en tu navegador</h2>
 <p>El carrito y la moneda elegida ($ o Bs) se guardan solo en tu propio navegador (almacenamiento local) para que no se pierdan al cambiar de página. No los recibimos. No usamos cookies de publicidad ni herramientas de seguimiento.</p>
 <p>Las tipografías de la página se cargan desde Google Fonts, por lo que tu navegador se conecta a servidores de Google al abrirla. La conversación de WhatsApp se rige además por las políticas de WhatsApp.</p>
 <h2>Para qué usamos tus datos</h2>
 <ul><li>Confirmar tu pedido, verificar el pago y entregarlo.</li>
 <li>Generar la guía de envío y avisarte el número de seguimiento.</li>
+<li>Escribirte al correo solo si hace falta para tu pedido (por ejemplo, si no logramos comunicarnos por WhatsApp).</li>
 <li>Atender cambios, devoluciones y garantías.</li></ul>
 <p>No vendemos ni alquilamos tus datos, y no te enviaremos publicidad si no la pides.</p>
 <h2>Con quién los compartimos</h2>
@@ -592,6 +602,7 @@ assert "%%" not in _html
 PANEL_APP = os.path.join(ROOT, "panel", "app")
 open(os.path.join(PANEL_APP, "ficha_plantilla.php"), "w", encoding="utf-8").write(
     "<?php /* Generado por src/tienda/build.py: no editar a mano. Variables: ver render_ficha() en fichas.php */ ?>\n" + _html)
+open(os.path.join(PANEL_APP, "ve_ciudades.json"), "w", encoding="utf-8").write(CIUDADES_JS)
 open(os.path.join(PANEL_APP, "ficha_base.json"), "w", encoding="utf-8").write(
     json.dumps({x[0]: {"c": x[2], "m": MARCA[x[0]], "s": x[5], "d": x[6]} for x in P}, ensure_ascii=False, indent=0))
 # Primera versión estática de las 21 fichas (datos del catálogo; el panel las reemplaza al publicar)

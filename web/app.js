@@ -1,6 +1,8 @@
 (function () {
   "use strict";
   var PRODUCTS = {"ulanzi-mt-78-tripode": {"n": "ULANZI MT-78 Trípode extensible de metal", "p": 91.0, "s": 2}, "kf-concept-sp25c": {"n": "K&F Concept SP25C Linterna RGB 25 W", "p": 117.0, "s": 1}, "neewer-fl10": {"n": "NEEWER BASICS FL10 Linterna 10 W", "p": 91.0, "s": 3}, "neewer-tl96-rgb": {"n": "NEEWER BASICS TL96 RGB Varilla magnética", "p": 124.0, "s": 1}, "neewer-gc30c": {"n": "NEEWER BASICS GC30C 30 W RGB inflable", "p": 156.0, "s": 1}, "neewer-sl30": {"n": "NEEWER SL30 Luz LED", "p": 52.0, "s": 2}, "neewer-gc21b": {"n": "NEEWER BASICS GC21B 21 W bicolor inflable", "p": 104.0, "s": 1}, "neewer-gc10b": {"n": "NEEWER GC10B Luz 10 W", "p": 59.0, "s": 1}, "neewer-tl21c-rgb": {"n": "NEEWER TL21C RGB", "p": 143.0, "s": 1}, "neewer-rgb62": {"n": "NEEWER RGB62 magnética con app", "p": 111.0, "s": 1}, "crucial-p310-1tb": {"n": "Crucial P310 SSD 1 TB M.2 2230", "p": 358.0, "s": 1}, "ulanzi-ma55-carcasa-ssd": {"n": "ULANZI MA55 Carcasa magnética para SSD", "p": 85.0, "s": 1}, "xp-pen-deco-01-v3": {"n": "XP-PEN Deco 01 V3 Tableta gráfica", "p": 98.0, "s": 1}, "xp-pen-deco-pro-mw-2": {"n": "XP-PEN Deco Pro MW 2.ª gen Tableta gráfica", "p": 195.0, "s": 1}, "combo-dji-mic-mini-2-cubierta": {"n": "Combo DJI Mic Mini 2 + cubierta magnética multicolor", "p": 154.0, "s": 2}, "qkz-file-blanco": {"n": "Audífonos QKZ FiLe con cable (blanco)", "p": 8.0, "s": 2}, "qkz-file-negro": {"n": "Audífonos QKZ FiLe con cable (negro)", "p": 8.0, "s": 2}, "qkz-file-purpura": {"n": "Audífonos QKZ FiLe con cable (púrpura)", "p": 8.0, "s": 2}, "ajazz-nk61": {"n": "Teclado mecánico AJAZZ NK61 60 % LED (negro)", "p": 61.0, "s": 1}, "ajazz-ak820": {"n": "Teclado mecánico gaming AJAZZ AK820 75 % (negro)", "p": 44.0, "s": 1}, "ajazz-ak992": {"n": "Teclado mecánico retro AJAZZ AK992 98 % (gris)", "p": 74.0, "s": 2}};
+  var CIUDADES = {"Amazonas":["Isla Ratón","La Esmeralda","Maroa","Puerto Ayacucho","San Carlos de Río Negro","San Fernando de Atabapo","San Juan de Manapiare"],"Anzoátegui":["Anaco","Aragua de Barcelona","Barcelona","Boca de Uchire","Cantaura","Clarines","El Chaparro","El Tigre","Guanta","Lechería","Mapire","Onoto","Pariaguán","Píritu","Puerto La Cruz","Puerto Píritu","San José de Guanipa","San Mateo","Santa Ana","Soledad","Valle de Guanape"],"Apure":["Achaguas","Biruaca","Bruzual","Elorza","Guasdualito","San Fernando de Apure","San Juan de Payara"],"Aragua":["Barbacoas","Cagua","Camatagua","Colonia Tovar","El Consejo","El Limón","La Victoria","Las Tejerías","Maracay","Ocumare de la Costa","Palo Negro","San Casimiro","San Mateo","San Sebastián de Los Reyes","Santa Cruz de Aragua","Santa Rita","Turmero","Villa de Cura"],"Barinas":["Arismendi","Barinas","Barinitas","Barrancas","Ciudad Bolivia","Ciudad de Nutrias","El Cantón","Libertad","Obispos","Sabaneta","Santa Bárbara","Socopó"],"Bolívar":["Caicara del Orinoco","Ciudad Bolívar","Ciudad Guayana","Ciudad Píar","El Callao","El Dorado","El Palmar","Guasipati","Maripa","Santa Elena de Uairén","Upata"],"Carabobo":["Bejuma","Guacara","Güigüe","Los Guayos","Mariara","Miranda","Montalbán","Morón","Naguanagua","Puerto Cabello","San Diego","San Joaquín","Tocuyito","Valencia"],"Cojedes":["Cojedes","El Baúl","El Pao","Las Vegas","Libertad","Macapo","San Carlos","Tinaco","Tinaquillo"],"Delta Amacuro":["Curiapo","Pedernales","Sierra Imataca","Tucupita"],"Distrito Capital":["Caracas"],"Falcón":["Cabure","Capatárida","Chichiriviche","Churuguara","Coro","Dabajuro","Jacura","La Cruz de Taratara","La Vela de Coro","Mene de Mauroa","Mirimire","Palmasola","Pedregal","Píritu","Pueblo Nuevo","Puerto Cumarebo","Punto Fijo","San Juan de los Cayos","San Luis","Santa Ana de Coro","Santa Cruz de Bucaral","Santa Cruz de Los Taques","Tocópero","Tucacas","Urumaco","Yaracal"],"Guárico":["Altagracia de Orituco","Calabozo","Camaguán","Chaguaramas","El Socorro","El Sombrero","Guayabal","Las Mercedes","Ortiz","San José de Guaribe","San Juan de Los Morros","Santa María de Ipire","Tucupido","Valle de La Pascua","Zaraza"],"La Guaira":["Caraballeda","Carayaca","Catia La Mar","La Guaira","Macuto","Maiquetía","Naiguatá"],"Lara":["Barquisimeto","Cabudare","Carora","Duaca","El Tocuyo","Quibor","Sanare","Sarare","Siquisique"],"Mérida":["Arapuey","Aricagua","Bailadores","Canaguá","Ejido","El Vigía","Guaraque","La Azulita","Lagunillas","Mérida","Mucuchíes","Nueva Bolivia","Pueblo Llano","Santa Cruz de Mora","Santa Elena de Arenales","Santa María de Caparo","Santo Domingo","Tabay","Timotes","Torondoy","Tovar","Tucaní","Zea"],"Miranda":["Baruta","Carrizal","Caucagua","Chacao","Charallave","Cúa","Cúpira","Guarenas","Guatire","Higuerote","Los Teques","Mamporal","Ocumare del Tuy","Petare","Río Chico","San Antonio de los Altos","San Francisco de Yare","San José de Barlovento","Santa Lucía","Santa Rosalía de Palermo","Santa Teresa del Tuy"],"Monagas":["Aguasay","Aragua de Maturín","Barrancas del Orinoco","Caicara de Maturín","Caripe","Caripito","Maturín","Punta de Mata","Quiriquire","San Antonio de Capayacuar","Santa Bárbara","Temblador","Uracoa"],"Nueva Esparta":["Boca de Río","El Valle","Juan Griego","La Asunción","Pampatar","Paraguachí","Porlamar","Punta de Piedras","San Juan Bautista","San Pedro de Coche","Santa Ana"],"Portuguesa":["Acarigua","Agua Blanca","Araure","Biscucuy","Boconoíto","El Playón","Guanare","Guanarito","Ospino","Papelón","Paraíso de Chabasquén","Píritu","San Rafael de Onoto","Villa Bruzual"],"Sucre":["Araya","Cariaco","Carúpano","Casanay","Cumaná","Cumanacoa","El Pilar","Güiria","Irapa","Marigüitar","Río Caribe","San Antonio del Golfo","San José de Aerocuar","Tunapuy","Yaguaraparo"],"Táchira":["Abejales","Capacho Nuevo","Capacho Viejo","Colón","Coloncito","Cordero","Delicias","El Cobre","La Fría","La Grita","La Tendida","Las Mesas","Lobatera","Michelena","Palmira","Pregonero","Queniquea","Rubio","San Antonio del Táchira","San Cristóbal","San José de Bolívar","San Josecito","San Rafael del Piñal","San Simón","Santa Ana de Táchira","Seboruco","Táriba","Umuquena","Ureña"],"Trujillo":["Betijoque","Boconó","Campo Elías","Carache","Carvajal","Chejendé","El Dividive","El Paradero","Escuque","La Quebrada","Monte Carmelo","Motatán","Pampán","Pampanito","Sabana de Mendoza","Sabana Grande","Santa Apolonia","Santa Isabel","Trujillo","Valera"],"Yaracuy":["Aroa","Boraure","Chivacoa","Cocorote","Farriar","Guama","Independencia","Nirgua","Sabana de Parra","San Felipe","San Pablo","Urachiche","Yaritagua","Yumare"],"Zulia":["Bachaquero","Bobures","Cabimas","Casigua - El Cubo","Ciudad Ojeda","El Toro","Encontrados","La Concepción","La Villa del Rosario","Los Puertos de Altagracia","Machiques","Maracaibo","Pueblo Nuevo - El Chivo","San Carlos del Zulia","San Francisco","San Rafael de El Moján","San Timoteo","Santa Rita","Sinamaica","Tía Juana"]};
+  var OFICINAS = { Zoom: "https://zoom.red/", MRW: "https://mrwve.com/", Tealca: "https://tealca.com/" };
   var WA = "584127782492";
   var KEY = "ctrlpoint-cart";
   var cart = {};
@@ -75,13 +77,14 @@
       out.push("Recibe: " + (s.gname || "por indicar"));
       out.push("Cédula: " + (s.ci || "por indicar"));
       out.push("Teléfono: " + (s.tel || "por indicar"));
-      out.push("Destino: " + (s.city || "por indicar") + ", " + (s.state || "por indicar"));
-      out.push("Oficina o dirección: " + (s.office || "por indicar"));
+      out.push("Correo: " + (s.mail || "por indicar"));
+      out.push("Destino: " + (s.city || "por indicar") + ", " + (s.state || "por indicar") + ", Venezuela");
+      out.push("Sucursal de " + (s.courier || "la empresa") + ": " + (s.office || "por indicar"));
     } else if (s.mode === "delivery") {
       out.push("Envío: delivery en San Juan de los Morros");
       out.push("Dirección: " + (s.addr || "por indicar"));
     } else out.push("Envío: retiro en tienda (San Juan de los Morros)");
-    var ok = s.mode === "nacional" ? !!(s.gname && s.ci && s.tel && s.state && s.city && s.office) : s.mode === "delivery" ? !!s.addr : true;
+    var ok = s.mode === "nacional" ? !!(s.gname && s.ci && s.tel && s.mail && s.state && s.city && s.office) : s.mode === "delivery" ? !!s.addr : true;
     return { text: out.join("\n"), total: total, ok: ok };
   }
 
@@ -89,7 +92,9 @@
     var r = document.querySelector('input[name="ship"]:checked');
     var ci = clean($("g-ci").value, 15).toUpperCase().replace(/[^VEJGP0-9-]/g, "");
     var tel = clean($("g-tel").value, 20).replace(/[^0-9+ -]/g, "");
-    return { mode: r ? r.value : "retiro", city: clean($("c-city").value, 60), courier: clean($("c-courier").value, 20), addr: clean($("c-addr").value, 100),
+    var cs = $("c-city").value, mail = clean($("g-mail").value, 120);
+    return { mode: r ? r.value : "retiro", city: cs === "__otra" ? clean($("c-city-otra").value, 60) : clean(cs, 60),
+      mail: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail) ? mail : "", courier: clean($("c-courier").value, 20), addr: clean($("c-addr").value, 100),
       gname: clean($("g-name").value, 80), ci: /\d{6,}/.test(ci) ? ci : "", tel: tel.replace(/\D/g, "").length >= 10 ? tel : "",
       state: clean($("g-state").value, 30), office: clean($("g-office").value, 150) };
   }
@@ -177,7 +182,32 @@
   scrim.onclick = closeCart;
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && drawer.classList.contains("open")) closeCart(); });
   $("c-name").addEventListener("input", updateLink);
-  $("c-city").addEventListener("input", updateLink);
+  // Ciudad según el estado elegido, con "Otra" para escribirla
+  function fillCities() {
+    var st = $("g-state").value, sel = $("c-city"), list = CIUDADES[st] || [];
+    sel.textContent = "";
+    var add = function (v, t) { var o = document.createElement("option"); o.value = v; o.textContent = t; sel.appendChild(o); };
+    add("", st ? "Elige tu ciudad…" : "Elige primero el estado");
+    list.forEach(function (c) { add(c, c); });
+    if (st) add("__otra", "Otra ciudad…");
+    sel.disabled = !st;
+    $("city-otra-box").hidden = true;
+  }
+  $("g-state").addEventListener("change", fillCities);
+  $("c-city").addEventListener("change", function () {
+    var otra = $("c-city").value === "__otra";
+    $("city-otra-box").hidden = !otra;
+    if (otra) $("c-city-otra").focus();
+    updateLink();
+  });
+  $("c-city-otra").addEventListener("input", updateLink);
+  $("g-mail").addEventListener("input", updateLink);
+  function courierInfo() {
+    var co = $("c-courier").value;
+    $("office-co").textContent = co;
+    var l = $("office-link"); l.href = OFICINAS[co] || "#"; l.textContent = "sitio oficial de " + co + " ↗";
+  }
+  $("c-courier").addEventListener("change", courierInfo);
   ["g-name", "g-ci", "g-tel", "g-office"].forEach(function (id) { $(id).addEventListener("input", updateLink); });
   $("g-state").addEventListener("change", updateLink);
   // El nombre del pedido sirve como destinatario si aún no se escribió

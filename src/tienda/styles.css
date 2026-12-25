@@ -449,7 +449,7 @@ details p { margin: 6px 0 0 }
 .drawer { overflow-y: auto; overscroll-behavior: contain }
 .drawer-head { position: sticky; top: 0; z-index: 1; background: var(--surface) }
 .lines { flex: none; overflow: visible }
-.drawer-foot input[type=tel] { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: inherit; margin-bottom: 6px }
+.drawer-foot input[type=tel], .drawer-foot input[type=email] { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: inherit; margin-bottom: 6px }
 .ship-extra .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
 .ship-extra .two > div { display: grid; gap: 4px; min-width: 0 }
 .ship-extra .two input, .ship-extra .two select { width: 100%; min-width: 0 }

@@ -1,6 +1,8 @@
 (function () {
   "use strict";
   var PRODUCTS = __PRODUCTS__;
+  var CIUDADES = __CIUDADES__;
+  var OFICINAS = { Zoom: "https://zoom.red/", MRW: "https://mrwve.com/", Tealca: "https://tealca.com/" };
   var WA = "__WA__";
   var KEY = "ctrlpoint-cart";
   var cart = {};
@@ -75,13 +77,14 @@
       out.push("Recibe: " + (s.gname || "por indicar"));
       out.push("Cédula: " + (s.ci || "por indicar"));
       out.push("Teléfono: " + (s.tel || "por indicar"));
-      out.push("Destino: " + (s.city || "por indicar") + ", " + (s.state || "por indicar"));
-      out.push("Oficina o dirección: " + (s.office || "por indicar"));
+      out.push("Correo: " + (s.mail || "por indicar"));
+      out.push("Destino: " + (s.city || "por indicar") + ", " + (s.state || "por indicar") + ", Venezuela");
+      out.push("Sucursal de " + (s.courier || "la empresa") + ": " + (s.office || "por indicar"));
     } else if (s.mode === "delivery") {
       out.push("Envío: delivery en San Juan de los Morros");
       out.push("Dirección: " + (s.addr || "por indicar"));
     } else out.push("Envío: retiro en tienda (San Juan de los Morros)");
-    var ok = s.mode === "nacional" ? !!(s.gname && s.ci && s.tel && s.state && s.city && s.office) : s.mode === "delivery" ? !!s.addr : true;
+    var ok = s.mode === "nacional" ? !!(s.gname && s.ci && s.tel && s.mail && s.state && s.city && s.office) : s.mode === "delivery" ? !!s.addr : true;
     return { text: out.join("\n"), total: total, ok: ok };
   }
 
@@ -89,7 +92,9 @@
     var r = document.querySelector('input[name="ship"]:checked');
     var ci = clean($("g-ci").value, 15).toUpperCase().replace(/[^VEJGP0-9-]/g, "");
     var tel = clean($("g-tel").value, 20).replace(/[^0-9+ -]/g, "");
-    return { mode: r ? r.value : "retiro", city: clean($("c-city").value, 60), courier: clean($("c-courier").value, 20), addr: clean($("c-addr").value, 100),
+    var cs = $("c-city").value, mail = clean($("g-mail").value, 120);
+    return { mode: r ? r.value : "retiro", city: cs === "__otra" ? clean($("c-city-otra").value, 60) : clean(cs, 60),
+      mail: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail) ? mail : "", courier: clean($("c-courier").value, 20), addr: clean($("c-addr").value, 100),
       gname: clean($("g-name").value, 80), ci: /\d{6,}/.test(ci) ? ci : "", tel: tel.replace(/\D/g, "").length >= 10 ? tel : "",
       state: clean($("g-state").value, 30), office: clean($("g-office").value, 150) };
   }
@@ -177,7 +182,32 @@
   scrim.onclick = closeCart;
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && drawer.classList.contains("open")) closeCart(); });
   $("c-name").addEventListener("input", updateLink);
-  $("c-city").addEventListener("input", updateLink);
+  // Ciudad según el estado elegido, con "Otra" para escribirla
+  function fillCities() {
+    var st = $("g-state").value, sel = $("c-city"), list = CIUDADES[st] || [];
+    sel.textContent = "";
+    var add = function (v, t) { var o = document.createElement("option"); o.value = v; o.textContent = t; sel.appendChild(o); };
+    add("", st ? "Elige tu ciudad…" : "Elige primero el estado");
+    list.forEach(function (c) { add(c, c); });
+    if (st) add("__otra", "Otra ciudad…");
+    sel.disabled = !st;
+    $("city-otra-box").hidden = true;
+  }
+  $("g-state").addEventListener("change", fillCities);
+  $("c-city").addEventListener("change", function () {
+    var otra = $("c-city").value === "__otra";
+    $("city-otra-box").hidden = !otra;
+    if (otra) $("c-city-otra").focus();
+    updateLink();
+  });
+  $("c-city-otra").addEventListener("input", updateLink);
+  $("g-mail").addEventListener("input", updateLink);
+  function courierInfo() {
+    var co = $("c-courier").value;
+    $("office-co").textContent = co;
+    var l = $("office-link"); l.href = OFICINAS[co] || "#"; l.textContent = "sitio oficial de " + co + " ↗";
+  }
+  $("c-courier").addEventListener("change", courierInfo);
   ["g-name", "g-ci", "g-tel", "g-office"].forEach(function (id) { $(id).addEventListener("input", updateLink); });
   $("g-state").addEventListener("change", updateLink);
   // El nombre del pedido sirve como destinatario si aún no se escribió

@@ -22,7 +22,7 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Manrope:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="../styles.css?v=0fa2afc1">
+<link rel="stylesheet" href="../styles.css?v=aec89862">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Política de privacidad", "url": "https://controlinnovation.com/privacidad/", "isPartOf": {"@type": "WebSite", "name": "CTRL+", "url": "https://controlinnovation.com/"}}</script>
 </head>
 <body>
@@ -62,14 +62,17 @@
 <p>Rubén Torrealba, San Juan de los Morros, estado Guárico, Venezuela. Contacto: <a href="https://wa.me/584127782492" target="_blank" rel="noopener">WhatsApp 0412-778-2492</a>.</p>
 <h2>Qué datos recibimos</h2>
 <ul><li><strong>Lo que nos escribes por WhatsApp</strong>: nombre, teléfono, los productos que pides y los datos del comprobante de pago.</li>
-<li><strong>Para envíos nacionales</strong>: nombre, cédula, teléfono, ciudad y agencia o dirección de destino, que la empresa de envíos exige para la guía.</li></ul>
-<p>Esta página no tiene formularios ni cuentas de usuario, y no recibe datos de tarjetas.</p>
+<li><strong>Para envíos nacionales</strong>: nombre, cédula, teléfono, correo electrónico, estado, ciudad y la sucursal de la empresa de envíos donde quieres recibir, que se necesitan para la guía.</li></ul>
+<p>Los datos que escribes en el carrito no se envían a nuestro servidor: la página los coloca en el mensaje de WhatsApp, y solo nos llegan si tú decides enviarlo. Esta página no tiene cuentas de usuario y no recibe datos de tarjetas.</p>
+<h2>Dónde guardamos tus datos</h2>
+<p>Cuando atendemos tu pedido, lo registramos en nuestro sistema interno de ventas: nombre, teléfono, cédula, correo, destino, productos y estado del pago. Ese sistema está alojado en nuestro proveedor de hosting y solo entran las personas que administran la tienda, con usuario y contraseña propios.</p>
 <h2>Lo que se guarda en tu navegador</h2>
 <p>El carrito y la moneda elegida ($ o Bs) se guardan solo en tu propio navegador (almacenamiento local) para que no se pierdan al cambiar de página. No los recibimos. No usamos cookies de publicidad ni herramientas de seguimiento.</p>
 <p>Las tipografías de la página se cargan desde Google Fonts, por lo que tu navegador se conecta a servidores de Google al abrirla. La conversación de WhatsApp se rige además por las políticas de WhatsApp.</p>
 <h2>Para qué usamos tus datos</h2>
 <ul><li>Confirmar tu pedido, verificar el pago y entregarlo.</li>
 <li>Generar la guía de envío y avisarte el número de seguimiento.</li>
+<li>Escribirte al correo solo si hace falta para tu pedido (por ejemplo, si no logramos comunicarnos por WhatsApp).</li>
 <li>Atender cambios, devoluciones y garantías.</li></ul>
 <p>No vendemos ni alquilamos tus datos, y no te enviaremos publicidad si no la pides.</p>
 <h2>Con quién los compartimos</h2>
@@ -121,10 +124,14 @@
       <label for="g-name">Nombre y apellido de quien recibe</label><input id="g-name" type="text" maxlength="80" autocomplete="name">
       <div class="two"><div><label for="g-ci">Cédula</label><input id="g-ci" type="text" maxlength="15" autocapitalize="characters" placeholder="V-12345678"></div>
       <div><label for="g-tel">Teléfono</label><input id="g-tel" type="tel" maxlength="20" autocomplete="tel" placeholder="0412-1234567"></div></div>
-      <div class="two"><div><label for="g-state">Estado</label><select id="g-state"><option value="">Elige…</option><option>Amazonas</option><option>Anzoátegui</option><option>Apure</option><option>Aragua</option><option>Barinas</option><option>Bolívar</option><option>Carabobo</option><option>Cojedes</option><option>Delta Amacuro</option><option>Distrito Capital</option><option>Falcón</option><option>Guárico</option><option>La Guaira</option><option>Lara</option><option>Mérida</option><option>Miranda</option><option>Monagas</option><option>Nueva Esparta</option><option>Portuguesa</option><option>Sucre</option><option>Táchira</option><option>Trujillo</option><option>Yaracuy</option><option>Zulia</option></select></div>
-      <div><label for="c-city">Ciudad</label><input id="c-city" type="text" maxlength="60" autocomplete="address-level2" placeholder="Ej.: Maracay"></div></div>
+      <label for="g-mail">Correo electrónico</label><input id="g-mail" type="email" maxlength="120" autocomplete="email" placeholder="tucorreo@ejemplo.com">
+      <div class="two"><div><label for="g-country">País</label><select id="g-country" autocomplete="country-name"><option>Venezuela</option></select></div>
+      <div><label for="g-state">Estado</label><select id="g-state" autocomplete="address-level1"><option value="">Elige…</option><option>Amazonas</option><option>Anzoátegui</option><option>Apure</option><option>Aragua</option><option>Barinas</option><option>Bolívar</option><option>Carabobo</option><option>Cojedes</option><option>Delta Amacuro</option><option>Distrito Capital</option><option>Falcón</option><option>Guárico</option><option>La Guaira</option><option>Lara</option><option>Mérida</option><option>Miranda</option><option>Monagas</option><option>Nueva Esparta</option><option>Portuguesa</option><option>Sucre</option><option>Táchira</option><option>Trujillo</option><option>Yaracuy</option><option>Zulia</option></select></div></div>
+      <label for="c-city">Ciudad</label><select id="c-city" autocomplete="address-level2" disabled><option value="">Elige primero el estado</option></select>
+      <div id="city-otra-box" hidden><label for="c-city-otra">Escribe tu ciudad</label><input id="c-city-otra" type="text" maxlength="60" autocomplete="address-level2"></div>
       <label for="c-courier">Empresa de envío</label><select id="c-courier"><option>Zoom</option><option>MRW</option><option>Tealca</option></select>
-      <label for="g-office">Oficina de la empresa o dirección de entrega</label><input id="g-office" type="text" maxlength="150" placeholder="Ej.: Zoom Las Delicias, Maracay">
+      <label for="g-office">Sucursal de <span id="office-co">Zoom</span> donde quieres recibir</label><input id="g-office" type="text" maxlength="150" placeholder="Nombre o dirección de la oficina">
+      <p class="hint">¿No sabes cuál? Búscala en el <a id="office-link" href="https://zoom.red/" target="_blank" rel="noopener">sitio oficial de Zoom ↗</a></p>
       <p class="hint" id="city-hint">Completa los datos de la guía para finalizar el pedido.</p>
     </div>
     <p class="total"><span>Total</span><strong id="total">$0</strong></p><small class="total-alt" id="total-alt" hidden></small>
@@ -132,6 +139,6 @@
     <p class="note">Se abrirá WhatsApp con tu pedido. Los datos de pago se envían solo por ese chat.</p>
   </div>
 </aside>
-<script src="../app.js?v=0fa2afc1" defer></script>
+<script src="../app.js?v=aec89862" defer></script>
 </body>
 </html>
