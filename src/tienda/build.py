@@ -256,9 +256,15 @@ DRAWER = f'''<div class="scrim" id="scrim" hidden></div>
       <p class="hint" id="addr-hint">Escribe el sector para finalizar el pedido.</p>
     </div>
     <div class="ship-extra" id="ship-extra" hidden>
-      <label for="c-city">Ciudad de destino</label><input id="c-city" type="text" maxlength="60" autocomplete="address-level2" placeholder="Ej.: Valencia, Carabobo">
-      <label for="c-courier">Empresa de envío</label><select id="c-courier"><option>Zoom</option><option>MRW</option><option>Tealca</option><option value="">Me da igual</option></select>
-      <p class="hint" id="city-hint">Escribe la ciudad para finalizar el pedido.</p>
+      <p class="ship-h">Datos para la guía de envío</p>
+      <label for="g-name">Nombre y apellido de quien recibe</label><input id="g-name" type="text" maxlength="80" autocomplete="name">
+      <div class="two"><div><label for="g-ci">Cédula</label><input id="g-ci" type="text" maxlength="15" autocapitalize="characters" placeholder="V-12345678"></div>
+      <div><label for="g-tel">Teléfono</label><input id="g-tel" type="tel" maxlength="20" autocomplete="tel" placeholder="0412-1234567"></div></div>
+      <div class="two"><div><label for="g-state">Estado</label><select id="g-state"><option value="">Elige…</option><option>Amazonas</option><option>Anzoátegui</option><option>Apure</option><option>Aragua</option><option>Barinas</option><option>Bolívar</option><option>Carabobo</option><option>Cojedes</option><option>Delta Amacuro</option><option>Distrito Capital</option><option>Falcón</option><option>Guárico</option><option>La Guaira</option><option>Lara</option><option>Mérida</option><option>Miranda</option><option>Monagas</option><option>Nueva Esparta</option><option>Portuguesa</option><option>Sucre</option><option>Táchira</option><option>Trujillo</option><option>Yaracuy</option><option>Zulia</option></select></div>
+      <div><label for="c-city">Ciudad</label><input id="c-city" type="text" maxlength="60" autocomplete="address-level2" placeholder="Ej.: Maracay"></div></div>
+      <label for="c-courier">Empresa de envío</label><select id="c-courier"><option>Zoom</option><option>MRW</option><option>Tealca</option></select>
+      <label for="g-office">Oficina de la empresa o dirección de entrega</label><input id="g-office" type="text" maxlength="150" placeholder="Ej.: Zoom Las Delicias, Maracay">
+      <p class="hint" id="city-hint">Completa los datos de la guía para finalizar el pedido.</p>
     </div>
     <p class="total"><span>Total</span><strong id="total">$0</strong></p><small class="total-alt" id="total-alt" hidden></small>
     <a class="btn btn-wa btn-block" id="checkout" href="https://wa.me/{WA}" target="_blank" rel="noopener" aria-disabled="true">{WA_ICON}Finalizar por WhatsApp</a>

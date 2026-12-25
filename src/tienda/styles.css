@@ -444,3 +444,13 @@ details p { margin: 6px 0 0 }
     border-right: 0; border-radius: 14px 0 0 14px; box-shadow: -4px 4px 18px rgba(20,17,42,.14) }
   .cur button { min-width: 42px; height: 44px; padding: 0 6px }
 }
+
+/* Carrito: todo el panel se desplaza (lista + datos de envío) */
+.drawer { overflow-y: auto; overscroll-behavior: contain }
+.drawer-head { position: sticky; top: 0; z-index: 1; background: var(--surface) }
+.lines { flex: none; overflow: visible }
+.drawer-foot input[type=tel] { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: inherit; margin-bottom: 6px }
+.ship-extra .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+.ship-extra .two > div { display: grid; gap: 4px; min-width: 0 }
+.ship-extra .two input, .ship-extra .two select { width: 100%; min-width: 0 }
+.ship-h { margin: 4px 0 2px; font: 800 14px var(--font-display); color: var(--brand-text) }

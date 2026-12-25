@@ -68,19 +68,28 @@
     var name = clean($("c-name").value, 60), s = ship();
     if (name) out.push("Nombre: " + name);
     if (s.mode === "nacional") {
-      out.push("Envío: nacional" + (s.courier ? " por " + s.courier : " (cualquier empresa)"));
-      out.push("Ciudad: " + (s.city || "por indicar"));
+      out.push("Envío: nacional por " + (s.courier || "por indicar"));
+      out.push("— Datos para la guía —");
+      out.push("Recibe: " + (s.gname || "por indicar"));
+      out.push("Cédula: " + (s.ci || "por indicar"));
+      out.push("Teléfono: " + (s.tel || "por indicar"));
+      out.push("Destino: " + (s.city || "por indicar") + ", " + (s.state || "por indicar"));
+      out.push("Oficina o dirección: " + (s.office || "por indicar"));
     } else if (s.mode === "delivery") {
       out.push("Envío: delivery en San Juan de los Morros");
       out.push("Dirección: " + (s.addr || "por indicar"));
     } else out.push("Envío: retiro en tienda (San Juan de los Morros)");
-    var ok = s.mode === "nacional" ? !!s.city : s.mode === "delivery" ? !!s.addr : true;
+    var ok = s.mode === "nacional" ? !!(s.gname && s.ci && s.tel && s.state && s.city && s.office) : s.mode === "delivery" ? !!s.addr : true;
     return { text: out.join("\n"), total: total, ok: ok };
   }
 
   function ship() {
     var r = document.querySelector('input[name="ship"]:checked');
-    return { mode: r ? r.value : "retiro", city: clean($("c-city").value, 60), courier: clean($("c-courier").value, 20), addr: clean($("c-addr").value, 100) };
+    var ci = clean($("g-ci").value, 15).toUpperCase().replace(/[^VEJGP0-9-]/g, "");
+    var tel = clean($("g-tel").value, 20).replace(/[^0-9+ -]/g, "");
+    return { mode: r ? r.value : "retiro", city: clean($("c-city").value, 60), courier: clean($("c-courier").value, 20), addr: clean($("c-addr").value, 100),
+      gname: clean($("g-name").value, 80), ci: /\d{6,}/.test(ci) ? ci : "", tel: tel.replace(/\D/g, "").length >= 10 ? tel : "",
+      state: clean($("g-state").value, 30), office: clean($("g-office").value, 150) };
   }
 
   function render() {
@@ -158,6 +167,10 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && drawer.classList.contains("open")) closeCart(); });
   $("c-name").addEventListener("input", updateLink);
   $("c-city").addEventListener("input", updateLink);
+  ["g-name", "g-ci", "g-tel", "g-office"].forEach(function (id) { $(id).addEventListener("input", updateLink); });
+  $("g-state").addEventListener("change", updateLink);
+  // El nombre del pedido sirve como destinatario si aún no se escribió
+  $("c-name").addEventListener("change", function () { if (!$("g-name").value) { $("g-name").value = $("c-name").value; updateLink(); } });
   $("c-addr").addEventListener("input", updateLink);
   $("c-courier").addEventListener("change", updateLink);
   document.querySelectorAll('input[name="ship"]').forEach(function (r) { r.addEventListener("change", updateLink); });

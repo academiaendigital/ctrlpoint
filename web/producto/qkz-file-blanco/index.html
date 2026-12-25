@@ -21,7 +21,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Manrope:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="/styles.css?v=351ce02f">
+<link rel="stylesheet" href="/styles.css?v=fbc87479">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://controlinnovation.com/"},{"@type":"ListItem","position":2,"name":"Catálogo","item":"https://controlinnovation.com/catalogo/"},{"@type":"ListItem","position":3,"name":"Audífonos QKZ FiLe con cable (blanco)","item":"https://controlinnovation.com/producto/qkz-file-blanco/"}]},{"@type":"Product","name":"Audífonos QKZ FiLe con cable (blanco)","description":"Audífonos QKZ FiLe con cable y micrófono, para música, juegos y llamadas. Color blanco.","sku":"CP-016","category":"Audio","url":"https://controlinnovation.com/producto/qkz-file-blanco/","brand":{"@type":"Brand","name":"QKZ"},"offers":{"@type":"Offer","price":"8.00","priceCurrency":"USD","url":"https://controlinnovation.com/producto/qkz-file-blanco/","availability":"https://schema.org/InStock","itemCondition":"https://schema.org/NewCondition","seller":{"@id":"https://controlinnovation.com/#tienda"}}}]}</script>
 </head>
 <body>
@@ -89,15 +89,21 @@
       <p class="hint" id="addr-hint">Escribe el sector para finalizar el pedido.</p>
     </div>
     <div class="ship-extra" id="ship-extra" hidden>
-      <label for="c-city">Ciudad de destino</label><input id="c-city" type="text" maxlength="60" autocomplete="address-level2" placeholder="Ej.: Valencia, Carabobo">
-      <label for="c-courier">Empresa de envío</label><select id="c-courier"><option>Zoom</option><option>MRW</option><option>Tealca</option><option value="">Me da igual</option></select>
-      <p class="hint" id="city-hint">Escribe la ciudad para finalizar el pedido.</p>
+      <p class="ship-h">Datos para la guía de envío</p>
+      <label for="g-name">Nombre y apellido de quien recibe</label><input id="g-name" type="text" maxlength="80" autocomplete="name">
+      <div class="two"><div><label for="g-ci">Cédula</label><input id="g-ci" type="text" maxlength="15" autocapitalize="characters" placeholder="V-12345678"></div>
+      <div><label for="g-tel">Teléfono</label><input id="g-tel" type="tel" maxlength="20" autocomplete="tel" placeholder="0412-1234567"></div></div>
+      <div class="two"><div><label for="g-state">Estado</label><select id="g-state"><option value="">Elige…</option><option>Amazonas</option><option>Anzoátegui</option><option>Apure</option><option>Aragua</option><option>Barinas</option><option>Bolívar</option><option>Carabobo</option><option>Cojedes</option><option>Delta Amacuro</option><option>Distrito Capital</option><option>Falcón</option><option>Guárico</option><option>La Guaira</option><option>Lara</option><option>Mérida</option><option>Miranda</option><option>Monagas</option><option>Nueva Esparta</option><option>Portuguesa</option><option>Sucre</option><option>Táchira</option><option>Trujillo</option><option>Yaracuy</option><option>Zulia</option></select></div>
+      <div><label for="c-city">Ciudad</label><input id="c-city" type="text" maxlength="60" autocomplete="address-level2" placeholder="Ej.: Maracay"></div></div>
+      <label for="c-courier">Empresa de envío</label><select id="c-courier"><option>Zoom</option><option>MRW</option><option>Tealca</option></select>
+      <label for="g-office">Oficina de la empresa o dirección de entrega</label><input id="g-office" type="text" maxlength="150" placeholder="Ej.: Zoom Las Delicias, Maracay">
+      <p class="hint" id="city-hint">Completa los datos de la guía para finalizar el pedido.</p>
     </div>
     <p class="total"><span>Total</span><strong id="total">$0</strong></p><small class="total-alt" id="total-alt" hidden></small>
     <a class="btn btn-wa btn-block" id="checkout" href="https://wa.me/584127782492" target="_blank" rel="noopener" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3a.5.5 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>Finalizar por WhatsApp</a>
     <p class="note">Se abrirá WhatsApp con tu pedido. Los datos de pago se envían solo por ese chat.</p>
   </div>
 </aside>
-<script src="/app.js?v=351ce02f" defer></script>
+<script src="/app.js?v=fbc87479" defer></script>
 </body>
 </html>
