@@ -5,9 +5,18 @@
  */
 declare(strict_types=1);
 
-// Configuración: primero fuera de public_html (recomendado), luego app/config.php
+// Configuración: primero en la carpeta de inicio de la cuenta (/home/USUARIO/, nunca pública),
+// luego junto a la raíz del sitio y por último app/config.php (bloqueado por .htaccess)
 $cfg = null;
-foreach ([dirname(__DIR__, 3) . '/ctrlplus-config.php', __DIR__ . '/config.php'] as $archivo) {
+$candidatos = [];
+if (preg_match('#^(/home\d*/[^/]+)/#', __DIR__, $m)) $candidatos[] = $m[1] . '/ctrlplus-config.php';
+if (function_exists('posix_getpwuid') && function_exists('posix_geteuid')) {
+    $home = posix_getpwuid(posix_geteuid())['dir'] ?? '';
+    if ($home !== '') $candidatos[] = rtrim($home, '/') . '/ctrlplus-config.php';
+}
+$candidatos[] = dirname(__DIR__, 3) . '/ctrlplus-config.php';
+$candidatos[] = __DIR__ . '/config.php';
+foreach (array_unique($candidatos) as $archivo) {
     if (is_file($archivo)) { $cfg = require $archivo; break; }
 }
 if (!is_array($cfg)) {
