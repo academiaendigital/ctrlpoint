@@ -97,7 +97,14 @@ function escribir_sitemap(string $raiz, array $slugs): void
 {
     $hoy = date('Y-m-d');
     $x = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
-    foreach (array_merge(['/', '/catalogo/'], array_map(fn ($s) => "/producto/$s/", $slugs)) as $u)
+    // Páginas legales: solo cuando ya están completas (sin noindex)
+    $legales = [];
+    foreach (['terminos', 'privacidad', 'devoluciones'] as $l) {
+        $f = "$raiz/$l/index.html";
+        if (is_file($f) && !str_contains((string) file_get_contents($f), 'content="noindex'))
+            $legales[] = "/$l/";
+    }
+    foreach (array_merge(['/', '/catalogo/'], $legales, array_map(fn ($s) => "/producto/$s/", $slugs)) as $u)
         $x .= '  <url><loc>' . htmlspecialchars(TIENDA_DOMINIO . $u, ENT_XML1) . "</loc><lastmod>$hoy</lastmod></url>\n";
     escribir_atomico("$raiz/sitemap.xml", $x . "</urlset>\n");
 }

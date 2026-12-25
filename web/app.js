@@ -5,6 +5,9 @@
   var KEY = "ctrlpoint-cart";
   var cart = {};
 
+  // Año del pie siempre al día, aunque la página se haya generado antes
+  Array.prototype.forEach.call(document.querySelectorAll("[data-anio]"), function (n) { n.textContent = String(new Date().getFullYear()); });
+
   try {
     var saved = JSON.parse(localStorage.getItem(KEY) || "{}");
     // Solo se aceptan productos del catálogo y cantidades válidas
