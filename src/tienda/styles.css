@@ -425,7 +425,7 @@ details p { margin: 6px 0 0 }
 .tabbar { display: none }
 @media (max-width: 760px) {
   body { padding-bottom: calc(66px + env(safe-area-inset-bottom, 0px)) }
-  .top .cart-btn, .wa-float { display: none }
+  .wa-float, .promo { display: none }
   .top { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg) }
   .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
     padding: 6px max(6px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px));
@@ -454,3 +454,19 @@ details p { margin: 6px 0 0 }
 .ship-extra .two > div { display: grid; gap: 4px; min-width: 0 }
 .ship-extra .two input, .ship-extra .two select { width: 100%; min-width: 0 }
 .ship-h { margin: 4px 0 2px; font: 800 14px var(--font-display); color: var(--brand-text) }
+
+/* Cabecera en celular: logo, carrito y menú */
+.menu-btn, .mnav { display: none }
+@media (max-width: 760px) {
+  .top-in { gap: 8px }
+  .top .cart-btn, .top .cur:not([hidden]) ~ .cart-btn { margin-left: auto }
+  .menu-btn { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer }
+  .menu-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round }
+  .menu-btn[aria-expanded="true"] { background: var(--tint); color: var(--brand-text); border-color: var(--purple) }
+  .mnav:not([hidden]) { display: block; position: absolute; left: 0; right: 0; top: 100%; background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: 0 14px 28px rgba(20,17,42,.14); max-height: calc(100vh - 140px); overflow-y: auto }
+  .mnav .wrap { display: flex; flex-direction: column; padding-block: 8px 14px }
+  .mnav a { padding: 12px 4px; border-bottom: 1px solid var(--line); color: var(--fg); text-decoration: none; font-weight: 700 }
+  .mnav a:last-child { border-bottom: 0 }
+  .mnav-cats { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line) }
+  .mnav-cats a { padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; font-weight: 600; font-size: 14px; color: var(--brand-text) }
+}

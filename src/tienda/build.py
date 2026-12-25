@@ -218,7 +218,14 @@ def header(R, here):
   <nav aria-label="Principal"><a href="{home}"{cur("inicio")}>Inicio</a><a href="{R}catalogo/"{cur("catalogo")}>Catálogo</a><a href="{R}#como-comprar">Cómo comprar</a><a href="{R}#contacto">Contacto</a></nav>
   <div class="cur" id="cur" role="group" aria-label="Moneda de los precios" hidden><button type="button" data-cur="usd" aria-pressed="true">$</button><button type="button" data-cur="bs" aria-pressed="false">Bs</button></div>
   <button class="cart-btn" type="button" id="open-cart" aria-label="Abrir carrito"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h11L21 7H6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="9" cy="19.5" r="1.5" fill="currentColor"/><circle cx="17" cy="19.5" r="1.5" fill="currentColor"/></svg><span class="count" id="cart-count">0</span></button>
-</div></header>'''
+  <button class="menu-btn" type="button" id="menu-btn" aria-expanded="false" aria-controls="mnav" aria-label="Abrir menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div>
+<nav class="mnav" id="mnav" aria-label="Menú" hidden><div class="wrap">
+  <a href="{home}">Inicio</a><a href="{R}catalogo/">Catálogo</a>
+  <div class="mnav-cats">{"".join(f'<a href="{R}catalogo/?cat={k}">{e(v)}</a>' for k, v in CATS)}</div>
+  <a href="{R}#como-comprar">Cómo comprar</a><a href="{R}#contacto">Contacto</a>
+  <a href="{R}devoluciones/">Cambios, devoluciones y garantía</a>
+</div></nav></header>'''
 
 def footer(R):
     home = R or "./"

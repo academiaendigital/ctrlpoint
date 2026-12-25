@@ -156,6 +156,15 @@
   });
   $("open-cart").onclick = openCart;
   if ($("tab-cart")) $("tab-cart").onclick = openCart;
+  // Menú hamburguesa (celular)
+  var mb = $("menu-btn"), mn = $("mnav");
+  if (mb && mn) {
+    var setMenu = function (open) { mn.hidden = !open; mb.setAttribute("aria-expanded", open ? "true" : "false"); mb.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú"); };
+    mb.addEventListener("click", function () { setMenu(mn.hidden); });
+    mn.addEventListener("click", function (ev) { if (ev.target.closest("a")) setMenu(false); });
+    document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !mn.hidden) { setMenu(false); mb.focus(); } });
+    document.addEventListener("click", function (ev) { if (!mn.hidden && !mn.contains(ev.target) && !mb.contains(ev.target)) setMenu(false); });
+  }
   // Menú inferior: marca la sección actual
   (function () {
     var path = location.pathname, tab = /\/catalogo\//.test(path) || /\/producto\//.test(path) ? "catalogo" : (path === "/" || /\/index\.html$/.test(path) ? "inicio" : "");
