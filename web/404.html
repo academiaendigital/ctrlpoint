@@ -22,7 +22,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Manrope:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="/styles.css?v=3f72f42b">
+<link rel="stylesheet" href="/styles.css?v=22c65ffb">
 <script type="application/ld+json">{}</script>
 </head>
 <body>
@@ -41,11 +41,14 @@
 
 <main id="inicio" class="nf">
 <div class="wrap nf-in">
-  <p class="nf-code" aria-hidden="true">404</p>
-  <h1>No encontramos esta página</h1>
-  <p class="lead">Puede que el enlace esté mal escrito o que el producto ya no esté disponible. Busca lo que necesitas:</p>
+  <p class="nf-term"><span class="prompt">&gt;</span> error_404: ruta no encontrada<span class="caret" aria-hidden="true">_</span></p>
+  <p class="nf-code" data-t="404" aria-hidden="true">404</p>
+  <h1>Ups, esta página se deshizo</h1>
+  <p class="lead">El enlace está mal escrito o el producto ya no está disponible. Haz lo que haría cualquier creador:</p>
+  <button type="button" class="nf-keys" id="nf-undo" aria-label="Deshacer: volver a la página anterior (Ctrl + Z)"><kbd class="key">Ctrl</kbd><span class="plus" aria-hidden="true">+</span><kbd class="key">Z</kbd></button>
+  <p class="nf-hint">Toca las teclas o presiona <kbd>Ctrl</kbd> + <kbd>Z</kbd> para volver atrás.</p>
   <form class="nf-form" action="/catalogo/" method="get" role="search">
-    <label class="search-xl" for="nf-q"><span class="sr">Buscar producto</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="nf-q" name="q" type="search" placeholder="Buscar por nombre, marca o categoría…" maxlength="60" autocomplete="off"></label>
+    <label class="search-xl" for="nf-q"><span class="sr">Buscar producto</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="nf-q" name="q" type="search" placeholder="O busca por nombre, marca o categoría…" maxlength="60" autocomplete="off"></label>
     <button class="btn btn-primary" type="submit">Buscar</button>
   </form>
   <div class="nf-cats"><a href="/catalogo/?cat=iluminacion">Iluminación</a><a href="/catalogo/?cat=tripodes">Trípodes y soportes</a><a href="/catalogo/?cat=almacenamiento">Almacenamiento</a><a href="/catalogo/?cat=tabletas">Tabletas gráficas</a><a href="/catalogo/?cat=audio">Audio</a><a href="/catalogo/?cat=teclados">Teclados</a></div>
@@ -88,6 +91,6 @@
     <p class="note">Se abrirá WhatsApp con tu pedido. Los datos de pago se envían solo por ese chat.</p>
   </div>
 </aside>
-<script src="/app.js?v=3f72f42b" defer></script>
+<script src="/app.js?v=22c65ffb" defer></script>
 </body>
 </html>

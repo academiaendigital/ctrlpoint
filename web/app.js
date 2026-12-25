@@ -5,6 +5,19 @@
   var KEY = "ctrlpoint-cart";
   var cart = {};
 
+  // 404: Ctrl + Z para volver atrás
+  var undo = document.getElementById("nf-undo");
+  if (undo) {
+    var back = function () { if (history.length > 1 && document.referrer) history.back(); else location.href = "/"; };
+    undo.addEventListener("click", back);
+    document.addEventListener("keydown", function (ev) {
+      var t = ev.target && ev.target.tagName;
+      if ((ev.ctrlKey || ev.metaKey) && (ev.key === "z" || ev.key === "Z") && t !== "INPUT" && t !== "TEXTAREA") {
+        ev.preventDefault(); undo.classList.add("is-down"); setTimeout(back, 180);
+      }
+    });
+  }
+
   // Año del pie siempre al día, aunque la página se haya generado antes
   Array.prototype.forEach.call(document.querySelectorAll("[data-anio]"), function (n) { n.textContent = String(new Date().getFullYear()); });
 

@@ -28,7 +28,7 @@ LEGAL = {
     "plazo_dev": "las 24 horas siguientes a la recepción del producto",
     "garantia": "15 días desde la recepción del producto",
     "envio_dev": "El costo del envío de una devolución o de un producto en garantía corre por cuenta del cliente.",
-    "solucion": None,    # qué recibe el cliente: cambio, reparación o reembolso (pendiente)
+    "solucion": "Si confirmamos el defecto de fábrica, te enviamos el mismo producto nuevo si hay existencia. Si no hay, te reintegramos el dinero. No hacemos reparaciones.",
 }
 LEGAL_LISTO = all(LEGAL.values())
 LEGAL_FECHA = "25 de diciembre de 2026"
@@ -515,10 +515,11 @@ f"""<p>Revisamos cada equipo antes de entregarlo. Si llega con un defecto de fá
 <h2>Producto dañado en el envío</h2>
 <p>Si el paquete llega golpeado o abierto, déjalo registrado con la agencia al recibirlo y escríbenos ese mismo día con fotos del paquete y del producto.</p>
 <h2>Cómo hacer la solicitud</h2>
+<p>La garantía la otorga {TIT}, titular de {STORE}, en {CITY}, estado Guárico. Se gestiona por WhatsApp y, si hace falta revisar el producto, nos lo envías o lo traes a {CITY}.</p>
 <ol><li>Escríbenos por {WA_A} con tu nombre, el número de pedido y qué falla.</li>
 <li>Envía fotos o un video corto donde se vea el defecto.</li>
 <li>Revisamos el caso y te respondemos con los pasos a seguir.</li></ol>
-<p>Esta política no limita los derechos que te reconoce la legislación venezolana, incluida la Ley Orgánica de Precios Justos.</p>""")
+<p>Esta garantía se ofrece conforme al artículo 8 de la Ley Orgánica de Precios Justos y no limita los derechos que te reconoce la legislación venezolana.</p>""")
 
 LEGAL_SLUGS = ["terminos", "privacidad", "devoluciones"] if LEGAL_LISTO else []
 
@@ -528,11 +529,14 @@ NF_BODY = f"""{promo("/")}
 
 <main id="inicio" class="nf">
 <div class="wrap nf-in">
-  <p class="nf-code" aria-hidden="true">404</p>
-  <h1>No encontramos esta página</h1>
-  <p class="lead">Puede que el enlace esté mal escrito o que el producto ya no esté disponible. Busca lo que necesitas:</p>
+  <p class="nf-term"><span class="prompt">&gt;</span> error_404: ruta no encontrada<span class="caret" aria-hidden="true">_</span></p>
+  <p class="nf-code" data-t="404" aria-hidden="true">404</p>
+  <h1>Ups, esta página se deshizo</h1>
+  <p class="lead">El enlace está mal escrito o el producto ya no está disponible. Haz lo que haría cualquier creador:</p>
+  <button type="button" class="nf-keys" id="nf-undo" aria-label="Deshacer: volver a la página anterior (Ctrl + Z)"><kbd class="key">Ctrl</kbd><span class="plus" aria-hidden="true">+</span><kbd class="key">Z</kbd></button>
+  <p class="nf-hint">Toca las teclas o presiona <kbd>Ctrl</kbd> + <kbd>Z</kbd> para volver atrás.</p>
   <form class="nf-form" action="/catalogo/" method="get" role="search">
-    <label class="search-xl" for="nf-q"><span class="sr">Buscar producto</span>{SEARCH_ICON}<input id="nf-q" name="q" type="search" placeholder="Buscar por nombre, marca o categoría…" maxlength="60" autocomplete="off"></label>
+    <label class="search-xl" for="nf-q"><span class="sr">Buscar producto</span>{SEARCH_ICON}<input id="nf-q" name="q" type="search" placeholder="O busca por nombre, marca o categoría…" maxlength="60" autocomplete="off"></label>
     <button class="btn btn-primary" type="submit">Buscar</button>
   </form>
   <div class="nf-cats">{"".join(f'<a href="/catalogo/?cat={k}">{e(v)}</a>' for k, v in CATS)}</div>

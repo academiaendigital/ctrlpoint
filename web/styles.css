@@ -384,12 +384,25 @@ details p { margin: 6px 0 0 }
 .legal li { margin-bottom: 6px }
 .pend { background: #fff3b0; color: #5c4400; padding: 1px 6px; border-radius: 4px; font-weight: 700 }
 
-/* 404 */
-.nf { background: var(--tint) }
-.nf-in { max-width: 720px; padding-block: 56px 72px; text-align: center }
-.nf-code { margin: 0; font: 900 clamp(84px, 18vw, 160px)/1 var(--font-display); color: var(--purple); text-shadow: 0 0 32px color-mix(in srgb, var(--purple) 45%, transparent) }
-.nf h1 { font: 900 clamp(24px, 3.6vw, 36px)/1.15 var(--font-display); margin: 8px 0 12px }
-.nf .lead { margin: 0 auto 22px; max-width: 560px }
+/* 404 creativa */
+.nf { background: radial-gradient(70% 55% at 50% 0%, color-mix(in srgb, var(--purple) 16%, transparent), transparent), var(--tint) }
+.nf-in { max-width: 720px; padding-block: 48px 72px; text-align: center }
+.nf-term { display: inline-block; margin: 0 0 6px; padding: 6px 14px; border-radius: 8px; background: #120d28; color: var(--green-soft); font: 500 13px var(--font-mono) }
+.nf-term .prompt { color: var(--green) }
+.nf-code { position: relative; margin: 0; font: 900 clamp(96px, 20vw, 170px)/1 var(--font-display); color: var(--purple); text-shadow: 0 0 34px color-mix(in srgb, var(--purple) 45%, transparent) }
+.nf-code::before, .nf-code::after { content: attr(data-t); position: absolute; inset: 0; opacity: 0; pointer-events: none }
+.nf-code::before { color: var(--green); clip-path: inset(18% 0 58% 0); transform: translate(-4px, 0) }
+.nf-code::after { color: #ff4fd8; clip-path: inset(62% 0 12% 0); transform: translate(4px, 0) }
+.nf h1 { font: 900 clamp(24px, 3.6vw, 36px)/1.15 var(--font-display); margin: 10px 0 10px }
+.nf .lead { margin: 0 auto 18px; max-width: 540px }
+.nf-keys { display: inline-flex; align-items: center; gap: 12px; margin: 0 0 8px; padding: 6px; background: none; border: 0; cursor: pointer; color: var(--ink, #14112a); font: 800 22px var(--font-display) }
+.nf-keys .key { display: inline-grid; place-items: center; min-width: 74px; height: 66px; padding: 0 16px; border-radius: 12px; background: linear-gradient(#fff, #efeafe); border: 1.5px solid color-mix(in srgb, var(--purple) 45%, #fff); box-shadow: 0 7px 0 color-mix(in srgb, var(--purple) 70%, #000), 0 12px 24px color-mix(in srgb, var(--purple) 30%, transparent); font: 800 20px var(--font-display); color: var(--brand-text); transition: transform .12s, box-shadow .12s }
+.nf-keys .key:last-child { min-width: 66px; font-size: 26px }
+.nf-keys .plus { color: var(--purple) }
+.nf-keys:hover .key, .nf-keys:focus-visible .key, .nf-keys.is-down .key { transform: translateY(5px); box-shadow: 0 2px 0 color-mix(in srgb, var(--purple) 70%, #000), 0 4px 10px color-mix(in srgb, var(--purple) 25%, transparent) }
+.nf-keys:focus-visible { outline: 2px solid var(--purple); outline-offset: 6px; border-radius: 14px }
+.nf-hint { margin: 0 0 24px; font-size: 14px; color: var(--muted, #5b5675) }
+.nf-hint kbd { font: 600 12px var(--font-mono); padding: 1px 6px; border-radius: 5px; border: 1px solid var(--line); background: #fff }
 .nf-form { display: flex; gap: 10px; align-items: stretch; margin-bottom: 18px }
 .nf-form .search-xl { flex: 1; margin: 0 }
 .nf-cats { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 26px }
@@ -397,4 +410,13 @@ details p { margin: 6px 0 0 }
 .nf-cats a:hover { border-color: var(--purple) }
 .nf-links { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 0 }
 .btn-line { color: var(--brand-text); border: 1.5px solid var(--purple); background: #fff }
-@media (max-width: 560px) { .nf-form { flex-direction: column } }
+@media (prefers-reduced-motion: no-preference) {
+  .nf-code::before { animation: nf-glitch 2.6s steps(1) infinite }
+  .nf-code::after { animation: nf-glitch 2.6s steps(1) infinite reverse }
+  .nf-keys .key { animation: nf-tap 3.2s ease-in-out infinite }
+  .nf-keys .key:last-child { animation-delay: .18s }
+  .nf-keys:hover .key, .nf-keys.is-down .key { animation: none }
+}
+@keyframes nf-glitch { 0%, 82%, 100% { transform: translate(0, 0); opacity: 0 } 84% { transform: translate(-5px, 1px); opacity: .8 } 88% { transform: translate(4px, -1px); opacity: .8 } 92% { transform: translate(-2px, 0); opacity: .6 } }
+@keyframes nf-tap { 0%, 70%, 100% { transform: none } 76% { transform: translateY(5px) } }
+@media (max-width: 560px) { .nf-form { flex-direction: column } .nf-keys .key { min-width: 64px; height: 58px } }
