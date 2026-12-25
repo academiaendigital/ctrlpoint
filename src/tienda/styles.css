@@ -474,3 +474,9 @@ details p { margin: 6px 0 0 }
   .mnav-h { margin: 12px 10px 4px; font: 500 11px var(--font-mono); text-transform: uppercase; letter-spacing: .12em; color: var(--muted) }
   body.menu-open .cur { display: none }
 }
+
+/* Instagram */
+.foot .ig { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; min-height: 44px; color: var(--purple-3); font-weight: 600; text-decoration: none }
+.foot .ig svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8 }
+.foot .ig:hover span { text-decoration: underline }
+.ig svg .dot, .mnav .mi svg .dot { fill: currentColor; stroke: none }

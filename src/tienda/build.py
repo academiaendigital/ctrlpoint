@@ -164,7 +164,10 @@ cat_links = f'<li><button type="button" class="cat-link is-on" data-f="all" aria
 
 PRODUCTS_JS = json.dumps({p[0]: {"n": p[1], "p": float(sale(p[3])), "s": p[4]} for p in P}, ensure_ascii=False)
 
-STORE_LD = {"@type": "Store", "@id": DOMAIN + "/#tienda", "name": STORE, "url": DOMAIN + "/", "logo": DOMAIN + "/logo.png", "image": DOMAIN + "/og.png", "telephone": "+58 412-778-2492",
+IG_URL = "https://www.instagram.com/controlmasve/"
+IG_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".9" class="dot"/></svg>'
+
+STORE_LD = {"sameAs": [IG_URL], "@type": "Store", "@id": DOMAIN + "/#tienda", "name": STORE, "url": DOMAIN + "/", "logo": DOMAIN + "/logo.png", "image": DOMAIN + "/og.png", "telephone": "+58 412-778-2492",
      "address": {"@type": "PostalAddress", "addressLocality": CITY, "addressRegion": "Guárico", "addressCountry": "VE"},
      "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], "opens": "08:00", "closes": "18:00"}],
      "priceRange": "$$", "currenciesAccepted": "USD, VES",
@@ -228,6 +231,7 @@ def header(R, here):
   <p class="mnav-h">Ayuda</p>
   <a href="{R}#como-comprar"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><circle cx="12" cy="16.8" r=".4"/></svg></span>Cómo comprar</a>
   <a href="{R}#contacto"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>Contacto y ubicación</a>
+  <a href="{IG_URL}" target="_blank" rel="noopener"><span class="mi">{IG_ICON}</span>Instagram @controlmasve</a>
 </div></nav></header>'''
 
 def footer(R):
@@ -235,7 +239,7 @@ def footer(R):
     return f'''<footer class="foot"><div class="wrap foot-in">
   <div><a class="logo" href="{home}" aria-label="{STORE}, inicio">{LOGO}</a><p>Equipo para foto, video y creación de contenido.</p></div>
   <nav aria-label="Categorías"><p class="foot-h">Tienda</p><a href="{R}catalogo/">Todo el catálogo</a>{"".join(f'<a href="{R}catalogo/?cat={k}">{e(v)}</a>' for k, v in CATS)}</nav>
-  <div><p class="foot-h">Contacto</p><p class="mono">{WA_TXT}</p><p>{CITY}, Guárico</p><p>{HOURS}</p><p>Precios en USD. Sujetos a confirmación de stock.</p></div>
+  <div><p class="foot-h">Contacto</p><p class="mono">{WA_TXT}</p><p>{CITY}, Guárico</p><p>{HOURS}</p><p>Precios en USD. Sujetos a confirmación de stock.</p><a class="ig" href="{IG_URL}" target="_blank" rel="noopener" aria-label="Instagram de CTRL+ (@controlmasve)">{IG_ICON}<span>@controlmasve</span></a></div>
   <nav aria-label="Información legal"><p class="foot-h">Legal</p><a href="{R}terminos/">Términos y condiciones</a><a href="{R}privacidad/">Política de privacidad</a><a href="{R}devoluciones/">Cambios, devoluciones y garantía</a></nav>
 </div><div class="wrap copy">© <span data-anio>{ANIO}</span> {STORE}. Todos los derechos reservados.</div></footer>
 
