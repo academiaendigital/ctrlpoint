@@ -46,13 +46,15 @@
   function save() { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} }
   function clean(s, max) { return String(s || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, max); }
 
-  function openCart() {
+  var opener = null;
+  function openCart(ev) {
+    opener = ev && ev.currentTarget ? ev.currentTarget : null;
     drawer.classList.add("open"); drawer.setAttribute("aria-hidden", "false");
     scrim.hidden = false; $("close-cart").focus();
   }
   function closeCart() {
     drawer.classList.remove("open"); drawer.setAttribute("aria-hidden", "true");
-    scrim.hidden = true; $("open-cart").focus();
+    scrim.hidden = true; (opener && opener.offsetParent ? opener : $("open-cart")).focus();
   }
 
   function message() {
@@ -108,6 +110,7 @@
     var cc = $("cart-count");
     if (String(count) !== cc.textContent) { cc.classList.remove("bump"); void cc.offsetWidth; cc.classList.add("bump"); }
     cc.textContent = count;
+    Array.prototype.forEach.call(document.querySelectorAll(".tab-count"), function (t) { t.textContent = count; t.hidden = !count; });
     $("cart-empty").hidden = keys.length > 0;
     updateLink();
   }
@@ -143,6 +146,13 @@
     }
   });
   $("open-cart").onclick = openCart;
+  if ($("tab-cart")) $("tab-cart").onclick = openCart;
+  // Menú inferior: marca la sección actual
+  (function () {
+    var path = location.pathname, tab = /\/catalogo\//.test(path) || /\/producto\//.test(path) ? "catalogo" : (path === "/" || /\/index\.html$/.test(path) ? "inicio" : "");
+    var a = tab && document.querySelector('.tabbar [data-tab="' + tab + '"]');
+    if (a) a.setAttribute("aria-current", "page");
+  })();
   $("close-cart").onclick = closeCart;
   scrim.onclick = closeCart;
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && drawer.classList.contains("open")) closeCart(); });

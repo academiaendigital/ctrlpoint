@@ -229,7 +229,15 @@ def footer(R):
   <nav aria-label="Información legal"><p class="foot-h">Legal</p><a href="{R}terminos/">Términos y condiciones</a><a href="{R}privacidad/">Política de privacidad</a><a href="{R}devoluciones/">Cambios, devoluciones y garantía</a></nav>
 </div><div class="wrap copy">© <span data-anio>{ANIO}</span> {STORE}. Todos los derechos reservados.</div></footer>
 
-<a class="wa-float" href="https://wa.me/{WA}" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">{WA_ICON}</a>'''
+<a class="wa-float" href="https://wa.me/{WA}" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">{WA_ICON}</a>
+
+<nav class="tabbar" aria-label="Menú de la tienda">
+  <a href="{home}" data-tab="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></a>
+  <a href="{R}catalogo/" data-tab="catalogo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span>Catálogo</span></a>
+  <button type="button" id="tab-cart" class="tab-cart" aria-label="Abrir carrito"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h11L21 7H6.2"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg><span class="count tab-count">0</span></span><span>Carrito</span></button>
+  <a href="{R}#como-comprar" data-tab="como"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><circle cx="12" cy="16.8" r=".4"/></svg><span>Cómo comprar</span></a>
+  <a href="https://wa.me/{WA}" target="_blank" rel="noopener" class="tab-wa">{WA_ICON}<span>WhatsApp</span></a>
+</nav>'''
 
 DRAWER = f'''<div class="scrim" id="scrim" hidden></div>
 <aside class="drawer" id="drawer" aria-label="Tu carrito" aria-hidden="true">
