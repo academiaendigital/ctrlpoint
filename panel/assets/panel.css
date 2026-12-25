@@ -146,3 +146,17 @@ textarea { width: 100%; font: inherit; color: inherit; background: var(--bg); bo
 .largo { color: var(--bad) }
 .btn.ico { width: 36px; height: 36px; padding: 0; display: inline-grid; place-items: center }
 .btn.ico svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+
+/* Color: iconos y acentos en el morado de la marca */
+.btn.ico.sec, .btn.ico { color: var(--info); background: var(--info-bg); border: 1px solid color-mix(in srgb, var(--purple) 35%, transparent); box-shadow: none }
+.btn.ico:hover, .btn.ico:focus-visible { background: var(--purple); color: #fff; border-color: var(--purple) }
+.ojo { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 999px; color: var(--muted); background: var(--raise) }
+.ojo.on { color: var(--info); background: var(--info-bg) }
+.ojo svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+td.vis { padding-left: 14px }
+th { color: var(--info) }
+thead tr { background: color-mix(in srgb, var(--purple) 7%, transparent) }
+tbody tr:hover { background: color-mix(in srgb, var(--purple) 5%, transparent) }
+.panel h2 { color: var(--info) }
+.panel { border-top: 3px solid var(--purple) }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--purple); outline-offset: 1px; border-color: var(--purple) }

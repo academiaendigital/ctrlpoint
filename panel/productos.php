@@ -82,7 +82,7 @@ cabecera('Inventario', $u, 'productos.php');
         <td class="num"><strong><?= usd($pv) ?></strong></td>
         <td class="num"><?= $tasa ? bs(a_bs($pv, (float) $tasa['usd_bs'])) : '—' ?></td>
         <td class="num"><?= $p['stock'] <= $p['stock_minimo'] ? '<span class="badge ' . ($p['stock'] == 0 ? 'bad' : 'warn') . '">' . (int) $p['stock'] . '</span>' : (int) $p['stock'] ?></td>
-        <td><?= $p['activo'] ? '<span class="badge ok">Visible</span>' : '<span class="badge">Pausado</span>' ?></td>
+        <td class="vis"><?php if ($p['activo']): ?><span class="ojo on" title="Visible en la tienda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="sr">Visible</span></span><?php else: ?><span class="ojo" title="Pausado: no se ve en la tienda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7c2.2 0 4 .8 5.5 1.9M22 12s-3.6 7-10 7c-2.2 0-4-.8-5.5-1.9"/><path d="M3 3l18 18"/></svg><span class="sr">Pausado</span></span><?php endif; ?></td>
         <td class="acc">
           <a class="btn sec ico" href="producto.php?id=<?= (int) $p['id'] ?>" title="Editar" aria-label="Editar <?= e($p['nombre']) ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></a>
           <form method="post" action="productos.php" class="inline"><?= csrf_field() ?><input type="hidden" name="accion" value="pausa"><input type="hidden" name="id" value="<?= (int) $p['id'] ?>"><input type="hidden" name="volver" value="<?= e($volver) ?>">
