@@ -18,7 +18,7 @@ $qr = implode('|', ['CTRL+', $g['numero'], $g['codigo'], $g['empresa'], $g['rast
 <title><?= e($g['numero']) ?> · Rótulo CTRL+</title>
 <link rel="stylesheet" href="assets/guia.css?v=1">
 <script src="assets/qrcode.js" defer></script>
-<script src="assets/panel.js?v=2" defer></script>
+<script src="assets/panel.js?v=3" defer></script>
 </head>
 <body>
 <p class="no-print"><button type="button" id="imprimir">Imprimir</button> <a href="venta.php?id=<?= (int) $g['venta_id'] ?>#guia">Volver a la venta</a></p>

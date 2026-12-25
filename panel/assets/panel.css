@@ -140,3 +140,7 @@ td.acc form.inline { margin-left: 4px }
 .galeria img { display: block; width: 138px; height: 138px; object-fit: cover; border-radius: 8px; background: #fff }
 .galeria figcaption { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 6px; font-size: 12px; color: var(--muted) }
 .subir input[type=file] { padding: 8px }
+fieldset.seo { padding: 14px; margin: 12px 0 }
+fieldset.seo legend { font-weight: 700; padding: 0 6px }
+textarea { width: 100%; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px; resize: vertical }
+.largo { color: var(--bad) }

@@ -18,9 +18,9 @@ $factorBs = $tasa ? (float) $tasa['usd_bs'] * (1 + (float) ajuste('diferencial_b
 
 $productos = [];
 $fotos = fotos_todas();
-foreach (q('SELECT id, slug, costo_usd, margen, stock, activo FROM productos')->fetchAll() as $p) {
+foreach (q('SELECT id, slug, nombre, costo_usd, margen, stock, activo FROM productos')->fetchAll() as $p) {
     if (!$p['activo']) { $productos[$p['slug']] = ['off' => 1]; continue; }
-    $x = ['p' => precio_venta($p['costo_usd'], $p['margen']), 's' => (int) $p['stock']];
+    $x = ['n' => $p['nombre'], 'p' => precio_venta($p['costo_usd'], $p['margen']), 's' => (int) $p['stock']];
     // Galería: [foto grande, miniatura] por foto; la primera es la principal
     foreach ($fotos[(int) $p['id']] ?? [] as $a) $x['f'][] = ['/fotos/' . $a, '/fotos/' . mini_de($a)];
     $productos[$p['slug']] = $x;

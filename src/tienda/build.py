@@ -79,6 +79,15 @@ P = [
   ["100 %", "Mecánico", "Retro", "Con cable"], "Teclado mecánico retro AJAZZ AK992 de tamaño completo (100 %), con cable. Color gris.", True),
 ]
 
+SEO = json.load(open(os.path.join(os.path.dirname(__file__), "seo_productos.json"), encoding="utf-8"))
+FIX = {  # correcciones según la ficha del fabricante (2026-12-25)
+    "ajazz-ak992": ("Teclado mecánico retro AJAZZ AK992 98 % (gris)", ["98 %", "Mecánico", "Retro", "Con cable"]),
+    "ulanzi-mt-78-tripode": (None, ["Rótula 360°", "Control remoto", "2 zapatas frías", "Selfie stick"]),
+}
+P = [(sl, FIX.get(sl, (None,))[0] or n, c, co, st, (FIX[sl][1] if sl in FIX else sp), SEO[sl]["descripcion"], f)
+     for (sl, n, c, co, st, sp, d, f) in P]
+MARCA = {k: v["marca"] for k, v in SEO.items() if not k.startswith("_")}
+
 ICONS = {
  "iluminacion": '<path d="M24 6v6M10 12l4 4M38 12l-4 4M6 26h6M36 26h6"/><path d="M16 30a8 8 0 1 1 16 0c0 3-2 4-2 7H18c0-3-2-4-2-7z"/><path d="M19 41h10"/>',
  "tripodes": '<rect x="17" y="6" width="14" height="9" rx="2"/><path d="M24 15v8M24 23 12 42M24 23l12 19M24 23v19"/>',
@@ -123,7 +132,7 @@ def card(p, anchor=True, order=0, R=""):
   {thumb}
   <div class="card-body">
     <p class="card-cat">{e(catname[cat])}</p>
-    <h3>{e(name)}</h3>
+    <h3><a href="{R}producto/{slug}/">{e(name)}</a></h3>
     <ul class="specs">{chips}</ul>
     <details><summary>Ver detalles</summary><p>{e(desc)}</p></details>
     <div class="card-foot">
@@ -157,7 +166,7 @@ jsonld_cat = json.dumps({
     {"@type": "ItemList", "name": "Catálogo de productos", "numberOfItems": len(P), "itemListElement": [
       {"@type": "ListItem", "position": i + 1, "item": {
         "@type": "Product", "name": p[1], "description": p[6], "category": catname[p[2]],
-        "url": f"{DOMAIN}/catalogo/#{p[0]}", **({"image": f"{DOMAIN}/img/{p[0]}.webp"} if has_img(p[0]) else {}),
+        "url": f"{DOMAIN}/producto/{p[0]}/", "brand": {"@type": "Brand", "name": MARCA[p[0]]}, **({"image": f"{DOMAIN}/img/{p[0]}.webp"} if has_img(p[0]) else {}),
         "offers": {"@type": "Offer", "price": f"{sale(p[3]):.2f}", "priceCurrency": "USD",
                    "availability": "https://schema.org/InStock", "seller": {"@id": DOMAIN + "/#tienda"}}}} for i, p in enumerate(P)]}
   ]}, ensure_ascii=False)
@@ -378,6 +387,55 @@ page(os.path.join(SITE, "index.html"), "", TITLE, DESC, DOMAIN + "/", jsonld_hom
 CAT_TITLE = f"Catálogo de productos | {STORE} {CITY}"
 CAT_DESC = f"Catálogo completo de {STORE}: {len(P)} productos de iluminación, audio, teclados, trípodes, almacenamiento y tabletas gráficas con precio y stock. Pedidos por WhatsApp, delivery en {CITY} y envíos nacionales."
 page(os.path.join(SITE, "catalogo", "index.html"), "../", CAT_TITLE, CAT_DESC, DOMAIN + "/catalogo/", jsonld_cat, CATALOG)
+
+# Ficha de producto (PHP en el hosting): /producto/<slug>/ -> producto.php?s=<slug>
+_tpl = os.path.join(os.path.dirname(__file__), "producto.tpl.php")
+_main = open(os.path.join(os.path.dirname(__file__), "producto.main.php"), encoding="utf-8").read()
+_tmp = os.path.join(OUT, "producto.html")
+page(_tmp, "/", "%%T%%", "%%D%%", "%%U%%", "%%LD%%",
+     f'<a class="skip" href="#inicio">Saltar al producto</a>\n{promo("/")}\n{header("/", "catalogo")}\n%%MAIN%%\n{footer("/")}\n\n{DRAWER}')
+_html = open(_tmp, encoding="utf-8").read()
+_html = (_html.replace(f'<meta property="og:image" content="{DOMAIN}/og.png">', '<meta property="og:image" content="<?= e($img) ?>">')
+              .replace('<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n', '')
+              .replace(f'<meta property="og:image:alt" content="Logo de {STORE}">', '<meta property="og:image:alt" content="<?= e($p[\'nombre\']) ?>">')
+              .replace('<meta property="og:type" content="website">', '<meta property="og:type" content="product">')
+              .replace("%%T%%", "<?= e($titulo) ?>").replace("%%D%%", "<?= e($meta) ?>").replace("%%U%%", "<?= e($url) ?>")
+              .replace("%%LD%%", "<?= $ldJson ?>").replace("%%MAIN%%", _main.rstrip()))
+assert "%%" not in _html
+_base = json.dumps({x[0]: {"c": x[2], "m": MARCA[x[0]], "s": x[5], "d": x[6]} for x in P}, ensure_ascii=False)
+assert "\nJSON" not in _base
+open(os.path.join(SITE, "producto.php"), "w", encoding="utf-8").write(
+    open(_tpl, encoding="utf-8").read().replace("%%BASE%%", _base).replace("%%WA%%", WA).replace("%%PAGE%%", _html.rstrip()) + "\n")
+
+# Textos SEO para la base del hosting: solo llena lo que esté vacío (no pisa lo editado en el panel)
+def _sql(v):
+    return "'" + v.replace("\\", "\\\\").replace("'", "''") + "'"
+_upd = "\n".join(
+    f"UPDATE productos SET descripcion = {_sql(SEO[x[0]]['descripcion'])} WHERE slug = {_sql(x[0])} AND (descripcion IS NULL OR descripcion = '');\n"
+    f"UPDATE productos SET marca = {_sql(SEO[x[0]]['marca'])} WHERE slug = {_sql(x[0])} AND (marca IS NULL OR marca = '');" for x in P)
+open(os.path.join(ROOT, "db", "migracion-2026-12-seo.sql"), "w", encoding="utf-8").write(f"""-- CTRL+ · Actualización 2 (dic-2026): descripción, marca y meta descripción por producto.
+-- Importar UNA vez en phpMyAdmin (base del panel). Repetirla no daña nada:
+-- solo agrega columnas que falten y llena textos vacíos; no pisa lo editado en el panel.
+-- Textos: solo datos publicados por el fabricante (ver src/tienda/seo_productos.json).
+SET NAMES utf8mb4;
+
+SET @c := (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'productos' AND COLUMN_NAME = 'marca');
+SET @s := IF(@c = 0, 'ALTER TABLE productos ADD COLUMN marca VARCHAR(60) NULL AFTER nombre', 'SELECT 1');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+
+SET @c := (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'productos' AND COLUMN_NAME = 'descripcion');
+SET @s := IF(@c = 0, 'ALTER TABLE productos ADD COLUMN descripcion TEXT NULL AFTER marca', 'SELECT 1');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+
+SET @c := (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'productos' AND COLUMN_NAME = 'meta_descripcion');
+SET @s := IF(@c = 0, 'ALTER TABLE productos ADD COLUMN meta_descripcion VARCHAR(170) NULL COMMENT ''Vacío = automática'' AFTER descripcion', 'SELECT 1');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+
+-- Corrección de nombre según el fabricante (solo si sigue con el nombre anterior)
+UPDATE productos SET nombre = 'Teclado mecánico retro AJAZZ AK992 98 % (gris)' WHERE slug = 'ajazz-ak992' AND nombre = 'Teclado mecánico retro AJAZZ AK992 100 % (gris)';
+
+{_upd}
+""")
 open(os.path.join(SITE, "styles.css"), "w", encoding="utf-8").write(CSS)
 open(os.path.join(SITE, "app.js"), "w", encoding="utf-8").write(JS)
 # Favicon: logo blanco sobre cuadro morado; logo.svg suelto para otros usos
@@ -390,7 +448,7 @@ open(os.path.join(SITE, "404.html"), "w", encoding="utf-8").write(f'''<!doctype 
 </head><body><main><h1>404</h1><p>Esta página no existe.</p><a href="/">Volver a la tienda</a></main></body></html>
 ''')
 open(os.path.join(SITE, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {DOMAIN}/sitemap.xml\n")
-open(os.path.join(SITE, "sitemap.xml"), "w").write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>{DOMAIN}/</loc><lastmod>2026-12-25</lastmod></url>\n  <url><loc>{DOMAIN}/catalogo/</loc><lastmod>2026-12-25</lastmod></url>\n</urlset>\n')
+open(os.path.join(SITE, "sitemap.xml"), "w").write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>{DOMAIN}/</loc><lastmod>2026-12-25</lastmod></url>\n  <url><loc>{DOMAIN}/catalogo/</loc><lastmod>2026-12-25</lastmod></url>\n' + "".join(f'  <url><loc>{DOMAIN}/producto/{x[0]}/</loc><lastmod>2026-12-25</lastmod></url>\n' for x in P) + '</urlset>\n')
 # Cabeceras de seguridad (Cloudflare Pages y Netlify leen _headers)
 open(os.path.join(SITE, "_headers"), "w").write("""/*
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; object-src 'none'; upgrade-insecure-requests
@@ -425,7 +483,10 @@ DirectoryIndex index.html
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
-""" + REDIRECTS + """  # Bloquea archivos ocultos y de respaldo
+""" + REDIRECTS + """  # Ficha de cada producto: /producto/<slug>/ (la genera producto.php con datos del panel)
+  RewriteRule ^producto/([a-z0-9-]{1,80})$ /producto/$1/ [L,R=301]
+  RewriteRule ^producto/([a-z0-9-]{1,80})/$ producto.php?s=$1 [L,QSA]
+  # Bloquea archivos ocultos y de respaldo
   RewriteRule (^|/)\\.(?!well-known/) - [F]
   RewriteRule \\.(sql|bak|env|ini|log|py|md)$ - [F,NC]
 </IfModule>

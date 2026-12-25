@@ -230,3 +230,4 @@ require __DIR__ . '/vista.php';
 require __DIR__ . '/ventas.php';
 require __DIR__ . '/tasa.php';
 require __DIR__ . '/fotos.php';
+require __DIR__ . '/seo.php';

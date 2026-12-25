@@ -236,6 +236,11 @@
       }
       if (Array.isArray(x.f) && x.f.length) setPhotos(c, x.f);
     });
+    // Productos creados en el panel después de generar la tienda (p. ej. su ficha)
+    Object.keys(live).forEach(function (k) {
+      var x = live[k];
+      if (!PRODUCTS[k] && x && !x.off && typeof x.n === "string" && x.p > 0) PRODUCTS[k] = { n: x.n.slice(0, 160), p: +x.p, s: +x.s || 0 };
+    });
     Object.keys(PRODUCTS).forEach(function (k) {
       var x = live[k]; if (!x) return;
       if (x.off) { delete PRODUCTS[k]; delete cart[k]; return; }

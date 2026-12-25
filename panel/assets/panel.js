@@ -50,3 +50,11 @@
     try { localStorage.setItem('ctrlp-tema', t); } catch (e) {}
   });
 })();
+
+// Contador de la meta descripción
+(function () {
+  var m = document.getElementById('meta_descripcion'), n = document.getElementById('meta-n');
+  if (!m || !n) return;
+  var f = function () { n.textContent = m.value.length; n.parentNode.classList.toggle('largo', m.value.length > 155); };
+  m.addEventListener('input', f); f();
+})();

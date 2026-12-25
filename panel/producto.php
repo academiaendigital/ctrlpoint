@@ -28,6 +28,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             'stock_minimo' => max(0, ent('stock_minimo')),
             'activo' => isset($_POST['activo']) ? 1 : 0,
         ];
+        // SEO (vacío = se genera solo); null si el campo queda vacío
+        $seo = array_map(fn ($x) => $x === '' ? null : $x,
+            [txt('marca', 60), txt('descripcion', DESC_MAX), txt('meta_descripcion', 170)]);
         $catId = ent('categoria_id');
         $catNueva = txt('categoria_nueva', 60);
         if (!preg_match('/^[A-Z0-9-]{2,20}$/', $datos['sku'])) $errores[] = 'SKU: solo letras, números y guiones (ej. CP-015).';
@@ -47,6 +50,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if ($p) {
                 q('UPDATE productos SET sku=?, nombre=?, slug=?, costo_usd=?, margen=?, stock_minimo=?, activo=?, categoria_id=? WHERE id=?',
                     [...array_values($datos), $id]);
+                if (seo_disponible()) q('UPDATE productos SET marca=?, descripcion=?, meta_descripcion=? WHERE id=?', [...$seo, $id]);
                 $cambios = [];
                 if ((float) $p['costo_usd'] !== (float) $datos['costo_usd']) $cambios[] = "costo {$p['costo_usd']}→{$datos['costo_usd']}";
                 if ($p['margen'] !== ($datos['margen'] === null ? null : number_format($datos['margen'], 2, '.', ''))) $cambios[] = 'margen ' . ($p['margen'] ?? 'global') . '→' . ($datos['margen'] ?? 'global');
@@ -57,6 +61,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 q('INSERT INTO productos (sku, nombre, slug, costo_usd, margen, stock_minimo, activo, categoria_id, stock) VALUES (?,?,?,?,?,?,?,?,?)',
                     [...array_values($datos), $stockInicial]);
                 $id = (int) db()->lastInsertId();
+                if (seo_disponible()) q('UPDATE productos SET marca=?, descripcion=?, meta_descripcion=? WHERE id=?', [...$seo, $id]);
                 if ($stockInicial > 0) q("INSERT INTO movimientos_stock (producto_id, cantidad, motivo, nota, usuario_id) VALUES (?, ?, 'compra', 'Stock inicial', ?)", [$id, $stockInicial, $u['id']]);
                 db()->commit();
                 bitacora("Creó producto {$datos['sku']} (costo {$datos['costo_usd']})");
@@ -139,6 +144,23 @@ cabecera($p ? $p['nombre'] : 'Nuevo producto', $u, 'productos.php');
     <?php if (!$p): ?><div><label for="stock_inicial">Stock inicial</label><input id="stock_inicial" name="stock_inicial" type="number" min="0" value="<?= e($_POST['stock_inicial'] ?? '0') ?>"></div><?php endif; ?>
   </div>
   <p class="precio">Precio de venta: <strong id="pv"><?= $p ? usd(precio_venta($p['costo_usd'], $p['margen'])) : '—' ?></strong> <span id="pvbs" class="hint"><?= $p && $tasa ? bs(a_bs(precio_venta($p['costo_usd'], $p['margen']), (float) $tasa['usd_bs'])) : '' ?></span></p>
+  <?php if (seo_disponible()):
+      $pvSeo = $p ? precio_venta($p['costo_usd'], $p['margen']) : null;
+      $auto = meta_auto(['nombre' => $_POST['nombre'] ?? $p['nombre'] ?? '', 'descripcion' => $_POST['descripcion'] ?? $p['descripcion'] ?? ''], $pvSeo); ?>
+  <fieldset class="seo">
+    <legend>Ficha en la tienda y Google</legend>
+    <div class="row">
+      <div><label for="marca">Marca</label><input id="marca" name="marca" maxlength="60" value="<?= $v('marca') ?>" placeholder="Ej.: NEEWER"></div>
+    </div>
+    <label for="descripcion">Descripción del producto</label>
+    <textarea id="descripcion" name="descripcion" rows="6" maxlength="<?= DESC_MAX ?>" placeholder="Qué es, para qué sirve y sus datos técnicos. Solo datos confirmados por el fabricante."><?= $v('descripcion') ?></textarea>
+    <label for="meta_descripcion">Meta descripción (lo que muestra Google) <span class="hint"><span id="meta-n">0</span>/<?= META_MAX ?></span></label>
+    <textarea id="meta_descripcion" name="meta_descripcion" rows="2" maxlength="170" placeholder="Vacío = automática: <?= e($auto) ?>"><?= $v('meta_descripcion') ?></textarea>
+    <p class="hint">Si la dejas vacía se usa la automática. Ideal: 120 a <?= META_MAX ?> caracteres.<?php if ($p): ?> <a href="../producto/<?= e($p['slug']) ?>/" target="_blank" rel="noopener">Ver ficha en la tienda</a><?php endif; ?></p>
+  </fieldset>
+  <?php else: ?>
+  <p class="flash bad">Para editar descripción y meta descripción, importa <code>migracion-2026-12-seo.sql</code> en phpMyAdmin.</p>
+  <?php endif; ?>
   <div class="row">
     <div class="check"><label><input type="checkbox" name="activo" value="1"<?= ($p['activo'] ?? 1) ? ' checked' : '' ?>> Visible en la tienda</label></div>
     <div><button class="btn" type="submit">Guardar</button></div>
