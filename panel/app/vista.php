@@ -13,7 +13,7 @@ function cabecera(string $titulo, ?array $u = null, string $activo = ''): void
 <title><?= e($titulo) ?> · Panel CTRL+</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <script src="assets/tema.js?v=2"></script>
-<link rel="stylesheet" href="assets/panel.css?v=5">
+<link rel="stylesheet" href="assets/panel.css?v=6">
 <script src="assets/panel.js?v=3" defer></script>
 </head>
 <body>

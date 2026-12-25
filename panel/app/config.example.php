@@ -14,4 +14,8 @@ return [
     'forzar_https' => true,
     // Clave de un solo uso para instalar.php (mínimo 16 caracteres). Bórrala después de crear las usuarias.
     'clave_instalacion' => '',
+    // Opcional: remitente de los correos del panel (cuenta creada en cPanel > Cuentas de correo)
+    // 'correo_remitente' => 'no-responder@controlinnovation.com',
+    // Opcional: dirección pública del panel para los enlaces de los correos
+    // 'url_panel' => 'https://controlinnovation.com/panel/',
 ];

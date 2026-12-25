@@ -174,7 +174,12 @@ function usuario(): ?array
         $u = null;
         if (!empty($_SESSION['uid'])) {
             $u = q('SELECT id, nombre, correo, rol FROM usuarios WHERE id = ? AND activo = 1', [$_SESSION['uid']])->fetch() ?: null;
-            if ($u === null) $_SESSION = [];
+            // Si la contraseña cambió desde otra sesión, esta se cierra
+            if ($u !== null && recuperacion_disponible()) {
+                $ver = (int) q('SELECT sesion_ver FROM usuarios WHERE id = ?', [$u['id']])->fetchColumn();
+                if ($ver !== (int) ($_SESSION['ver'] ?? 0)) { $u = null; $_SESSION = ['flash' => ['info', 'Tu contraseña cambió. Vuelve a entrar.']]; }
+            }
+            if ($u === null) unset($_SESSION['uid']);
         }
     }
     return $u;
@@ -240,3 +245,4 @@ require __DIR__ . '/tasa.php';
 require __DIR__ . '/fotos.php';
 require __DIR__ . '/seo.php';
 require __DIR__ . '/fichas.php';
+require __DIR__ . '/claves.php';

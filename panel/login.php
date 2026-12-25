@@ -24,7 +24,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             }
             q('UPDATE usuarios SET intentos = 0, bloqueado_hasta = NULL, ultimo_acceso = NOW() WHERE id = ?', [$u['id']]);
             session_regenerate_id(true);
-            $_SESSION = ['uid' => (int) $u['id'], 'visto' => time()];
+            $_SESSION = ['uid' => (int) $u['id'], 'visto' => time(),
+                'ver' => recuperacion_disponible() ? (int) q('SELECT sesion_ver FROM usuarios WHERE id = ?', [$u['id']])->fetchColumn() : 0];
             bitacora('Inició sesión', (int) $u['id']);
             ir('index.php');
         }
@@ -54,5 +55,6 @@ cabecera('Entrar');
   <label for="clave">Contraseña</label>
   <input id="clave" name="clave" type="password" required maxlength="200" autocomplete="current-password">
   <button class="btn" type="submit">Entrar</button>
+  <?php if (recuperacion_disponible()): ?><p class="olvido"><a href="recuperar.php">¿Olvidaste tu contraseña?</a></p><?php endif; ?>
 </form>
 <?php pie();

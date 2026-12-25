@@ -237,3 +237,11 @@ table.inv tr:hover td.foto img { transform: scale(1.12) rotate(-2deg); box-shado
 .previa.pc iframe { width: 100%; height: 78vh; min-height: 560px; border-radius: 8px }
 .previa.cel iframe { width: 390px; max-width: 100%; height: 780px; max-height: 80vh; border-radius: 30px; border: 10px solid #14112a; box-shadow: 0 0 0 2px var(--line), 0 24px 60px -24px color-mix(in srgb, var(--purple) 70%, transparent) }
 @media (prefers-reduced-motion: no-preference) { .previa iframe { animation: fila-in .4s ease both } }
+
+/* Contraseñas */
+.olvido { margin: 4px 0 0; text-align: center; font-size: 14px }
+.olvido a { color: var(--info) }
+.login .hint { margin: 0 }
+table:not(.inv) td.acc { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end }
+table:not(.inv) td.acc form.inline { margin: 0 }
+.btn.chico svg.i { margin-right: 2px }
