@@ -20,6 +20,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         'nota' => txt('nota', 255),
     ];
     $metodo = uno_de(txt('metodo', 20), METODOS_PAGO, 'Pago Móvil');
+    if (vendedor_disponible()) {
+        $vp = txt('vendido_por', 12);
+        $vend = vendedores();
+        if ($vp === 'online') { $d['canal'] = 'online'; $d['vendedor_id'] = null; }
+        elseif (preg_match('/^u(\d+)$/', $vp, $m) && isset($vend[(int) $m[1]])) { $d['canal'] = 'vendedor'; $d['vendedor_id'] = (int) $m[1]; }
+        else $errores[] = 'Indica quién hizo la venta.';
+    }
     if ($d['cliente'] === '') $errores[] = 'El nombre del cliente es obligatorio.';
     if (txt('cedula', 20) !== '' && $d['cedula'] === '') $errores[] = 'La cédula no parece válida (ej.: V-12345678).';
     if ($d['correo'] !== '' && !filter_var($d['correo'], FILTER_VALIDATE_EMAIL)) $errores[] = 'El correo no es válido.';
@@ -70,6 +77,12 @@ cabecera('Nueva venta', $u, 'ventas.php');
       <div><label for="cedula">Cédula</label><input id="cedula" name="cedula" maxlength="15" placeholder="V-12345678" autocapitalize="characters" value="<?= $val('cedula') ?>"<?= $extra ? '' : ' disabled' ?>></div>
       <div><label for="telefono">Teléfono / WhatsApp</label><input id="telefono" name="telefono" maxlength="20" inputmode="tel" value="<?= $val('telefono') ?>"></div>
       <div><label for="correo">Correo electrónico</label><input id="correo" name="correo" type="email" maxlength="120" value="<?= $val('correo') ?>"<?= $extra ? '' : ' disabled' ?>></div>
+      <?php if (vendedor_disponible()): $selVp = is_string($_POST['vendido_por'] ?? null) ? $_POST['vendido_por'] : 'u' . (int) $u['id']; ?>
+      <div><label for="vendido_por">Vendido por</label><select id="vendido_por" name="vendido_por" required>
+        <?php foreach (vendedores() as $vid => $vn): ?><option value="u<?= (int) $vid ?>"<?= $selVp === 'u' . $vid ? ' selected' : '' ?>><?= e($vn) ?></option><?php endforeach; ?>
+        <option value="online"<?= $selVp === 'online' ? ' selected' : '' ?>>Online (WhatsApp)</option>
+      </select></div>
+      <?php endif; ?>
       <div><label for="metodo">Método de pago</label><select id="metodo" name="metodo"><?= opciones(METODOS_PAGO, $_POST['metodo'] ?? 'Pago Móvil') ?></select></div>
     </div>
   </div>

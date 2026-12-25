@@ -137,11 +137,15 @@ CREATE TABLE ventas (
   envio_sucursal VARCHAR(150) NULL COMMENT 'Oficina de Zoom/MRW/Tealca donde retira',
   nota          VARCHAR(255) NULL,
   creado_por    INT UNSIGNED NULL,
+  canal         ENUM('vendedor','online') NULL COMMENT 'Quién hizo la venta: un vendedor o online (WhatsApp)',
+  vendedor_id   INT UNSIGNED NULL COMMENT 'Usuario que vendió (si canal = vendedor)',
   creado        TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   actualizado   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uq_ventas_codigo (codigo),
   KEY ix_ventas_estado (estado),
-  CONSTRAINT fk_ventas_usuario FOREIGN KEY (creado_por) REFERENCES usuarios (id)
+  CONSTRAINT fk_ventas_usuario FOREIGN KEY (creado_por) REFERENCES usuarios (id),
+  KEY ix_ventas_vendedor (canal, vendedor_id),
+  CONSTRAINT fk_ventas_vendedor FOREIGN KEY (vendedor_id) REFERENCES usuarios (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Renglones del pedido con el precio del momento (no cambia si luego se edita el producto)

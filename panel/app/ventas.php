@@ -41,6 +41,9 @@ function crear_venta(array $d, array $items, string $metodoPago, int $uid): int
             q('UPDATE ventas SET cliente_cedula = ?, cliente_correo = ?, envio_estado = ?, envio_sucursal = ? WHERE id = ?',
                 [($d['cedula'] ?? '') ?: null, ($d['correo'] ?? '') ?: null, $nac ? (($d['envio_estado'] ?? '') ?: null) : null, $nac ? (($d['envio_sucursal'] ?? '') ?: null) : null, $vid]);
         }
+        if (vendedor_disponible() && isset($d['canal'])) {
+            q('UPDATE ventas SET canal = ?, vendedor_id = ? WHERE id = ?', [$d['canal'], $d['canal'] === 'vendedor' ? $d['vendedor_id'] : null, $vid]);
+        }
         foreach ($renglones as [$pid, $cant, $precio, $costo]) {
             q('INSERT INTO venta_items (venta_id, producto_id, cantidad, precio_unit_usd, costo_unit_usd) VALUES (?,?,?,?,?)', [$vid, $pid, $cant, $precio, $costo]);
         }
@@ -52,6 +55,33 @@ function crear_venta(array $d, array $items, string $metodoPago, int $uid): int
     }
     bitacora(sprintf('Creó venta CP-%04d por %s', $vid, usd($total)), $uid);
     return $vid;
+}
+
+/** true cuando ya se importó migracion-2026-12-vendedor.sql (quién hizo la venta). */
+function vendedor_disponible(): bool
+{
+    static $ok = null;
+    if ($ok === null) {
+        try { q('SELECT canal, vendedor_id FROM ventas LIMIT 1'); $ok = true; }
+        catch (Throwable) { $ok = false; }
+    }
+    return $ok;
+}
+
+/** Usuarios activos que pueden figurar como vendedor: [id => nombre]. */
+function vendedores(): array
+{
+    $r = [];
+    foreach (q('SELECT id, nombre FROM usuarios WHERE activo = 1 ORDER BY nombre')->fetchAll() as $x) $r[(int) $x['id']] = $x['nombre'];
+    return $r;
+}
+
+/** Texto de "Vendido por" de una venta (con v.canal, v.vendedor_nombre). */
+function vendido_por(array $v): string
+{
+    if (($v['canal'] ?? null) === 'online') return 'Online (WhatsApp)';
+    if (($v['canal'] ?? null) === 'vendedor') return (string) ($v['vendedor_nombre'] ?? 'Usuario');
+    return 'Sin registrar';
 }
 
 /** true cuando ya se importó migracion-2026-12-clientes.sql (cédula, correo, estado y sucursal). */

@@ -5,7 +5,7 @@ $u = requiere_sesion();
 $uid = (int) $u['id'];
 
 $id = ent('id', $_GET);
-$v = q('SELECT * FROM ventas WHERE id = ?', [$id])->fetch();
+$v = q('SELECT v.*, ' . (vendedor_disponible() ? 'uv.nombre AS vendedor_nombre' : 'NULL AS vendedor_nombre') . ', ur.nombre AS registro_nombre FROM ventas v' . (vendedor_disponible() ? ' LEFT JOIN usuarios uv ON uv.id = v.vendedor_id' : '') . ' LEFT JOIN usuarios ur ON ur.id = v.creado_por WHERE v.id = ?', [$id])->fetch();
 if (!$v) { http_response_code(404); exit('Venta no encontrada.'); }
 
 $errores = [];
@@ -77,7 +77,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     } catch (ErrorVenta $ex) {
         $errores[] = $ex->getMessage();
     }
-    $v = q('SELECT * FROM ventas WHERE id = ?', [$id])->fetch();
+    $v = q('SELECT v.*, ' . (vendedor_disponible() ? 'uv.nombre AS vendedor_nombre' : 'NULL AS vendedor_nombre') . ', ur.nombre AS registro_nombre FROM ventas v' . (vendedor_disponible() ? ' LEFT JOIN usuarios uv ON uv.id = v.vendedor_id' : '') . ' LEFT JOIN usuarios ur ON ur.id = v.creado_por WHERE v.id = ?', [$id])->fetch();
 }
 
 $items = q('SELECT i.*, p.sku, p.nombre FROM venta_items i JOIN productos p ON p.id = i.producto_id WHERE i.venta_id = ?', [$id])->fetchAll();
@@ -100,7 +100,8 @@ cabecera($v['codigo'], $u, 'ventas.php');
     <h2>Pedido</h2>
     <p><strong><?= e($v['cliente']) ?></strong> <?= !empty($v['cliente_cedula']) ? '· C.I. ' . e($v['cliente_cedula']) : '' ?> <?= $v['telefono'] ? '· ' . e($v['telefono']) : '' ?>
       <?= !empty($v['cliente_correo']) ? '· <a href="mailto:' . e($v['cliente_correo']) . '">' . e($v['cliente_correo']) . '</a>' : '' ?><br>
-      <span class="hint">Creado <?= e(date('d/m/Y H:i', strtotime($v['creado']))) ?></span></p>
+      Vendido por: <strong><?= e(vendido_por($v)) ?></strong><br>
+      <span class="hint">Registrada en el panel por <?= e($v['registro_nombre'] ?? '—') ?> · <?= e(date('d/m/Y H:i', strtotime($v['creado']))) ?></span></p>
     <table class="mini"><thead><tr><th>Producto</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Subtotal</th></tr></thead><tbody>
       <?php foreach ($items as $i): ?><tr><td><?= e($i['nombre']) ?> <span class="hint mono"><?= e($i['sku']) ?></span></td><td class="num"><?= (int) $i['cantidad'] ?></td><td class="num"><?= usd($i['precio_unit_usd']) ?></td><td class="num"><?= usd($i['cantidad'] * $i['precio_unit_usd']) ?></td></tr><?php endforeach; ?>
     </tbody><tfoot>

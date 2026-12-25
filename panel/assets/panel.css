@@ -246,3 +246,11 @@ table:not(.inv) td.acc { display: flex; flex-wrap: wrap; gap: 6px; justify-conte
 table:not(.inv) td.acc form.inline { margin: 0 }
 .btn.chico svg.i { margin-right: 2px }
 .row > div.quitar { flex: 0 0 auto; justify-content: center }
+/* Totales por vendedor */
+.vend-tot { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 6px }
+.vend-tot .vt { flex: 1 1 160px; display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); border-left: 4px solid var(--purple); background: var(--surface) }
+.vend-tot .vt.on { border-left-color: var(--green) }
+.vend-tot .vt.sin { border-left-color: var(--muted) }
+.vend-tot .vt span { font-size: 12px; color: var(--muted) }
+.vend-tot .vt strong { font-size: 20px }
+.vend-tot .vt small { color: var(--muted) }
