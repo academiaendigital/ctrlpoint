@@ -144,14 +144,20 @@ function publicar_tienda(): int
     foreach (q("SELECT p.id, p.sku, p.slug, p.nombre, p.costo_usd, p.margen, p.stock, c.nombre AS categoria$cols
                 FROM productos p JOIN categorias c ON c.id = p.categoria_id WHERE p.activo = 1 ORDER BY p.id")->fetchAll() as $p) {
         if (!preg_match('/^[a-z0-9-]{1,80}$/', $p['slug'])) continue;
-        $p['precio'] = precio_venta($p['costo_usd'], $p['margen']);
-        $p['fotos'] = array_map(fn ($a) => '/fotos/' . $a, $fotos[(int) $p['id']] ?? []);
-        if (!$p['fotos'] && is_file("$raiz/img/{$p['slug']}.webp")) $p['fotos'] = ["/img/{$p['slug']}.webp"];
-        $lista[] = $p;
+        $lista[] = preparar_ficha($p, $fotos, $raiz);
     }
     $n = escribir_fichas($raiz, $lista);
     escribir_sitemap($raiz, array_column($lista, 'slug'));
     return $n;
+}
+
+/** Completa precio y fotos de un producto para render_ficha(). */
+function preparar_ficha(array $p, array $fotos, string $raiz): array
+{
+    $p['precio'] = precio_venta($p['costo_usd'], $p['margen']);
+    $p['fotos'] = array_map(fn ($a) => '/fotos/' . $a, $fotos[(int) $p['id']] ?? []);
+    if (!$p['fotos'] && is_file("$raiz/img/{$p['slug']}.webp")) $p['fotos'] = ["/img/{$p['slug']}.webp"];
+    return $p;
 }
 
 /** Igual que publicar_tienda() pero sin interrumpir al usuario si algo falla (queda en el log). */

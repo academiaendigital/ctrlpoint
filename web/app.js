@@ -43,7 +43,9 @@
   function usd(v) { return "$" + money(v); }
   function fmt(v) { return CUR === "bs" && RATE ? bs(v) : usd(v); }
   function alt(v) { return RATE ? (CUR === "bs" ? usd(v) : bs(v)) : ""; }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} }
+  // Vista previa desde el panel: no toca el carrito real ni aplica pausas/precios publicados a la ficha
+  var PREVIEW = document.documentElement.hasAttribute("data-preview");
+  function save() { if (PREVIEW) return; try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} }
   function clean(s, max) { return String(s || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, max); }
 
   var opener = null;
@@ -285,7 +287,7 @@
     .catch(function () {});
 
   function applyLive(d) {
-    var live = d.productos && typeof d.productos === "object" ? d.productos : {};
+    var live = !PREVIEW && d.productos && typeof d.productos === "object" ? d.productos : {};
     if (d.tasa && d.tasa.bs > 0) {
       RATE = +d.tasa.bs;
       var f = String(d.tasa.fecha || "").split("-"); RATE_DATE = f.length === 3 ? f[2] + "/" + f[1] : "";

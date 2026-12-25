@@ -129,7 +129,7 @@ $tasa = tasa_vigente();
 cabecera($p ? $p['nombre'] : 'Nuevo producto', $u, 'productos.php');
 ?>
 <p><a href="productos.php">← Inventario</a></p>
-<h1><?= $p ? e($p['nombre']) : 'Nuevo producto' ?></h1>
+<div class="titulo"><h1><?= $p ? e($p['nombre']) : 'Nuevo producto' ?></h1><?php if ($p): ?><div class="acciones"><a class="btn sec" href="vista_previa.php?id=<?= (int) $p['id'] ?>"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg> Vista previa en la web</a></div><?php endif; ?></div>
 <?php foreach ($errores as $err): ?><p class="flash bad"><?= e($err) ?></p><?php endforeach; ?>
 
 <form class="panel" method="post" action="producto.php<?= $p ? '?id=' . $id : '' ?>">
