@@ -463,10 +463,14 @@ details p { margin: 6px 0 0 }
   .menu-btn { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer }
   .menu-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round }
   .menu-btn[aria-expanded="true"] { background: var(--tint); color: var(--brand-text); border-color: var(--purple) }
-  .mnav:not([hidden]) { display: block; position: absolute; left: 0; right: 0; top: 100%; background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: 0 14px 28px rgba(20,17,42,.14); max-height: calc(100vh - 140px); overflow-y: auto }
-  .mnav .wrap { display: flex; flex-direction: column; padding-block: 8px 14px }
-  .mnav a { padding: 12px 4px; border-bottom: 1px solid var(--line); color: var(--fg); text-decoration: none; font-weight: 700 }
-  .mnav a:last-child { border-bottom: 0 }
-  .mnav-cats { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line) }
-  .mnav-cats a { padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; font-weight: 600; font-size: 14px; color: var(--brand-text) }
+  .mnav:not([hidden]) { display: block; position: absolute; left: 0; right: 0; top: 100%; background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: 0 18px 36px rgba(20,17,42,.18); max-height: calc(100dvh - 150px); overflow-y: auto; overscroll-behavior: contain }
+  .mnav-in { display: flex; flex-direction: column; padding: 8px max(12px, env(safe-area-inset-right, 0px)) 14px max(12px, env(safe-area-inset-left, 0px)) }
+  .mnav a { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 6px 10px; border-radius: 12px; color: var(--fg); text-decoration: none; font-weight: 700; font-size: 16px }
+  .mnav a::after { content: ""; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-top: 2px solid var(--muted); transform: rotate(45deg); opacity: .6 }
+  .mnav a:active, .mnav a:focus-visible { background: var(--tint) }
+  .mnav .mi { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--tint); color: var(--purple) }
+  .mnav .mi svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round }
+  .mnav .mi svg[viewBox="0 0 48 48"] { stroke-width: 3.2 }
+  .mnav-h { margin: 12px 10px 4px; font: 500 11px var(--font-mono); text-transform: uppercase; letter-spacing: .12em; color: var(--muted) }
+  body.menu-open .cur { display: none }
 }

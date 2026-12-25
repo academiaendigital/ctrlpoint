@@ -220,11 +220,14 @@ def header(R, here):
   <button class="cart-btn" type="button" id="open-cart" aria-label="Abrir carrito"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h11L21 7H6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="9" cy="19.5" r="1.5" fill="currentColor"/><circle cx="17" cy="19.5" r="1.5" fill="currentColor"/></svg><span class="count" id="cart-count">0</span></button>
   <button class="menu-btn" type="button" id="menu-btn" aria-expanded="false" aria-controls="mnav" aria-label="Abrir menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </div>
-<nav class="mnav" id="mnav" aria-label="Menú" hidden><div class="wrap">
-  <a href="{home}">Inicio</a><a href="{R}catalogo/">Catálogo</a>
-  <div class="mnav-cats">{"".join(f'<a href="{R}catalogo/?cat={k}">{e(v)}</a>' for k, v in CATS)}</div>
-  <a href="{R}#como-comprar">Cómo comprar</a><a href="{R}#contacto">Contacto</a>
-  <a href="{R}devoluciones/">Cambios, devoluciones y garantía</a>
+<nav class="mnav" id="mnav" aria-label="Menú" hidden><div class="mnav-in">
+  <a href="{home}"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></span>Inicio</a>
+  <a href="{R}catalogo/"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></span>Todo el catálogo</a>
+  <p class="mnav-h">Categorías</p>
+  {"".join(f'<a href="{R}catalogo/?cat={k}"><span class="mi"><svg viewBox="0 0 48 48" aria-hidden="true">{ICONS[k]}</svg></span>{e(v)}</a>' for k, v in CATS)}
+  <p class="mnav-h">Ayuda</p>
+  <a href="{R}#como-comprar"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><circle cx="12" cy="16.8" r=".4"/></svg></span>Cómo comprar</a>
+  <a href="{R}#contacto"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>Contacto y ubicación</a>
 </div></nav></header>'''
 
 def footer(R):

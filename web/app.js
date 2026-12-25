@@ -159,7 +159,7 @@
   // Menú hamburguesa (celular)
   var mb = $("menu-btn"), mn = $("mnav");
   if (mb && mn) {
-    var setMenu = function (open) { mn.hidden = !open; mb.setAttribute("aria-expanded", open ? "true" : "false"); mb.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú"); };
+    var setMenu = function (open) { mn.hidden = !open; document.body.classList.toggle("menu-open", open); mb.setAttribute("aria-expanded", open ? "true" : "false"); mb.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú"); };
     mb.addEventListener("click", function () { setMenu(mn.hidden); });
     mn.addEventListener("click", function (ev) { if (ev.target.closest("a")) setMenu(false); });
     document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !mn.hidden) { setMenu(false); mb.focus(); } });
