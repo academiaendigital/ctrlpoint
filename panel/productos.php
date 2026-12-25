@@ -3,19 +3,34 @@ declare(strict_types=1);
 require __DIR__ . '/app/bootstrap.php';
 $u = requiere_sesion();
 
+// Pausar / reactivar un producto en la tienda (sin borrar nada)
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && txt('accion', 10) === 'pausa') {
+    $id = ent('id');
+    $p = q('SELECT sku, activo FROM productos WHERE id = ?', [$id])->fetch();
+    if ($p) {
+        q('UPDATE productos SET activo = 1 - activo WHERE id = ?', [$id]);
+        bitacora(($p['activo'] ? 'Pausó' : 'Reactivó') . " en la tienda {$p['sku']}");
+        flash('ok', $p['activo'] ? "{$p['sku']} pausado: ya no se muestra en la tienda." : "{$p['sku']} activo de nuevo en la tienda.");
+    }
+    $volver = is_string($_POST['volver'] ?? null) && preg_match('~^[A-Za-z0-9_=&%+.-]*$~', $_POST['volver']) ? $_POST['volver'] : '';
+    ir('productos.php' . ($volver !== '' ? '?' . $volver : ''));
+}
+
 $busca = is_string($_GET['q'] ?? null) ? mb_substr(trim($_GET['q']), 0, 60) : '';
 $cat = ent('cat', $_GET);
-$verOcultos = ($_GET['ocultos'] ?? '') === '1';
+$estado = uno_de(is_string($_GET['estado'] ?? null) ? $_GET['estado'] : '', ['', 'activos', 'pausados'], '');
 
 $sql = 'SELECT p.*, c.nombre AS categoria FROM productos p JOIN categorias c ON c.id = p.categoria_id WHERE 1=1';
 $par = [];
-if (!$verOcultos) $sql .= ' AND p.activo = 1';
+if ($estado === 'activos') $sql .= ' AND p.activo = 1';
+if ($estado === 'pausados') $sql .= ' AND p.activo = 0';
 if ($cat > 0) { $sql .= ' AND p.categoria_id = ?'; $par[] = $cat; }
 if ($busca !== '') { $sql .= ' AND (p.nombre LIKE ? OR p.sku LIKE ?)'; $like = '%' . addcslashes($busca, '%_\\') . '%'; $par[] = $like; $par[] = $like; }
 $sql .= ' ORDER BY c.nombre, p.nombre';
 $productos = q($sql, $par)->fetchAll();
 $categorias = q('SELECT id, nombre FROM categorias ORDER BY nombre')->fetchAll();
 $tasa = tasa_vigente();
+$volver = http_build_query(array_filter(['q' => $busca, 'cat' => $cat ?: '', 'estado' => $estado]));
 
 // Catálogo público para la tienda: SIN costos ni márgenes
 if (($_GET['exportar'] ?? '') === 'csv') {
@@ -32,6 +47,8 @@ if (($_GET['exportar'] ?? '') === 'csv') {
     exit;
 }
 
+$fotos = fotos_todas();
+$activos = count(array_filter($productos, fn($p) => $p['activo']));
 cabecera('Inventario', $u, 'productos.php');
 ?>
 <div class="titulo">
@@ -41,31 +58,39 @@ cabecera('Inventario', $u, 'productos.php');
     <a class="btn" href="producto.php">+ Nuevo producto</a>
   </div>
 </div>
+<?php if (!$tasa): ?><p class="flash warn">Aún no hay tasa BCV: el panel la busca sola cada hora. También puedes <a href="ajustes.php">cargarla o actualizarla aquí</a>.</p><?php endif; ?>
 <form class="panel row" method="get" action="productos.php">
   <div><label for="q">Buscar</label><input id="q" name="q" value="<?= e($busca) ?>" placeholder="Nombre o SKU"></div>
   <div><label for="cat">Categoría</label><select id="cat" name="cat"><option value="0">Todas</option>
     <?php foreach ($categorias as $c): ?><option value="<?= (int) $c['id'] ?>"<?= $cat === (int) $c['id'] ? ' selected' : '' ?>><?= e($c['nombre']) ?></option><?php endforeach; ?></select></div>
-  <div class="check"><label><input type="checkbox" name="ocultos" value="1"<?= $verOcultos ? ' checked' : '' ?>> Ver ocultos</label></div>
+  <div><label for="estado">En la tienda</label><select id="estado" name="estado"><?= opciones(['' => 'Todos', 'activos' => 'Visibles', 'pausados' => 'Pausados'], $estado) ?></select></div>
   <div><button class="btn sec" type="submit">Filtrar</button></div>
 </form>
+<p class="hint"><?= count($productos) ?> productos · <?= $activos ?> visibles en la tienda<?= $tasa ? ' · Tasa BCV ' . e(number_format((float) $tasa['usd_bs'], 2, ',', '.')) . ' Bs/USD (' . e(date('d/m', strtotime($tasa['fecha']))) . ')' : '' ?></p>
 <div class="panel scroll">
-  <table>
-    <thead><tr><th>SKU</th><th>Producto</th><th>Categoría</th><th class="num">Costo</th><th class="num">Margen</th><th class="num">Venta USD</th><th class="num">Venta Bs</th><th class="num">Stock</th></tr></thead>
+  <table class="inv">
+    <thead><tr><th class="foto"><span class="sr">Foto</span></th><th>Producto</th><th class="num">Costo</th><th class="num">Margen</th><th class="num">Precio $</th><th class="num">Precio Bs</th><th class="num">Stock</th><th>Tienda</th><th><span class="sr">Acciones</span></th></tr></thead>
     <tbody>
     <?php foreach ($productos as $p):
-        $pv = precio_venta($p['costo_usd'], $p['margen']); ?>
+        $pv = precio_venta($p['costo_usd'], $p['margen']);
+        $foto = foto_producto($p['slug'], $fotos[(int) $p['id']][0] ?? null); ?>
       <tr<?= $p['activo'] ? '' : ' class="apagado"' ?>>
-        <td class="mono"><?= e($p['sku']) ?></td>
-        <td><a href="producto.php?id=<?= (int) $p['id'] ?>"><?= e($p['nombre']) ?></a><?= $p['activo'] ? '' : ' <span class="badge">oculto</span>' ?></td>
-        <td><?= e($p['categoria']) ?></td>
+        <td class="foto"><?php if ($foto): ?><img src="<?= e($foto) ?>" alt="" width="48" height="48" loading="lazy" decoding="async"><?php else: ?><span class="sinfoto" title="Sin foto">—</span><?php endif; ?></td>
+        <td><a href="producto.php?id=<?= (int) $p['id'] ?>"><?= e($p['nombre']) ?></a><br><span class="hint mono"><?= e($p['sku']) ?></span> <span class="hint">· <?= e($p['categoria']) ?></span></td>
         <td class="num"><?= usd($p['costo_usd']) ?></td>
         <td class="num"><?= e(rtrim(rtrim(number_format(margen_de($p['margen']), 2, ',', ''), '0'), ',')) ?> %<?= $p['margen'] === null ? '' : ' <span class="badge info" title="Margen propio">propio</span>' ?></td>
         <td class="num"><strong><?= usd($pv) ?></strong></td>
         <td class="num"><?= $tasa ? bs(a_bs($pv, (float) $tasa['usd_bs'])) : '—' ?></td>
         <td class="num"><?= $p['stock'] <= $p['stock_minimo'] ? '<span class="badge ' . ($p['stock'] == 0 ? 'bad' : 'warn') . '">' . (int) $p['stock'] . '</span>' : (int) $p['stock'] ?></td>
+        <td><?= $p['activo'] ? '<span class="badge ok">Visible</span>' : '<span class="badge">Pausado</span>' ?></td>
+        <td class="acc">
+          <a class="btn sec chico" href="producto.php?id=<?= (int) $p['id'] ?>">Editar</a>
+          <form method="post" action="productos.php" class="inline"><?= csrf_field() ?><input type="hidden" name="accion" value="pausa"><input type="hidden" name="id" value="<?= (int) $p['id'] ?>"><input type="hidden" name="volver" value="<?= e($volver) ?>">
+            <button class="btn chico <?= $p['activo'] ? 'sec' : '' ?>" type="submit"><?= $p['activo'] ? 'Pausar' : 'Activar' ?></button></form>
+        </td>
       </tr>
     <?php endforeach; ?>
-    <?php if (!$productos): ?><tr><td colspan="8" class="hint">No hay productos con ese filtro.</td></tr><?php endif; ?>
+    <?php if (!$productos): ?><tr><td colspan="9" class="hint">No hay productos con ese filtro.</td></tr><?php endif; ?>
     </tbody>
   </table>
 </div>

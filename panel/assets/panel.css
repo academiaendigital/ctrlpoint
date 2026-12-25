@@ -4,6 +4,7 @@
   --bg: #09071a; --surface: #120e2c; --raise: #19143a; --fg: #f1effb; --muted: #b0a8d6; --line: #2d2550;
   --warn: #ffd27a; --warn-bg: #3a2c10; --bad: #ff7a9a; --bad-bg: #3d0f1d; --ok: #8de88d; --ok-bg: #0f3320; --info: #b9a6ff; --info-bg: #241a55;
   --display: "Segoe UI Black", "Arial Black", system-ui, sans-serif; --body: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; --mono: ui-monospace, Consolas, "Cascadia Mono", monospace;
+  --glow: #2e2170;
   color-scheme: dark;
 }
 * { box-sizing: border-box }
@@ -40,7 +41,7 @@ legend { color: var(--muted); font-weight: 700; padding: 0 6px }
 .who strong { color: var(--fg); display: block }
 main { padding: 24px 16px 48px; min-width: 0 }
 main > section { max-width: 1150px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px }
-main.solo { min-height: 100vh; display: grid; place-items: center; background: radial-gradient(80% 60% at 50% 0%, #2e2170, transparent) }
+main.solo { min-height: 100vh; display: grid; place-items: center; background: radial-gradient(80% 60% at 50% 0%, var(--glow), transparent) }
 main.solo > section { width: 100% }
 .titulo { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between }
 .acciones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
@@ -108,3 +109,34 @@ details.peligro form { display: flex; flex-wrap: wrap; gap: 10px; align-items: c
   .grid2, .kpis { grid-template-columns: minmax(0, 1fr) }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) }
 }
+
+/* Modo claro (se elige con el botón del menú; se recuerda en este navegador) */
+[data-tema="claro"] {
+  --purple-3: #6a3fe0; --green: #77dd77;
+  --bg: #f6f5fb; --surface: #ffffff; --raise: #efecfa; --fg: #14112a; --muted: #544f68; --line: #e4e0f2;
+  --warn: #7a5000; --warn-bg: #fff3d6; --bad: #b3123a; --bad-bg: #ffe3ea; --ok: #1d6b2c; --ok-bg: #e3f7e5; --info: #5b34d6; --info-bg: #efe9ff;
+  --glow: #e6defe;
+  color-scheme: light;
+}
+[data-tema="claro"] .btn { box-shadow: none }
+[data-tema="claro"] .btn.mal { color: #fff }
+[data-tema="claro"] .login { box-shadow: 0 10px 40px #7f55f522 }
+.tema { margin-top: 10px; border: 1px solid var(--line); background: none; cursor: pointer; font: inherit; text-align: left }
+[data-tema="claro"] .t-claro, [data-tema="oscuro"] .t-oscuro, html:not([data-tema]) .t-oscuro { display: none }
+
+/* Lista de inventario */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+table.inv td { padding-block: 6px }
+td.foto, th.foto { width: 60px; padding-right: 0 }
+td.foto img, .sinfoto { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 10px; object-fit: cover; background: #fff; border: 1px solid var(--line); color: var(--muted) }
+td.acc { white-space: nowrap; text-align: right }
+td.acc form.inline { margin-left: 4px }
+@media (max-width: 860px) { .tema { margin: 0 } }
+
+/* Galería de fotos del producto */
+.galeria { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px }
+.galeria figure { margin: 0; width: 150px; padding: 5px; border: 1px solid var(--line); border-radius: 12px; background: var(--raise) }
+.galeria figure.principal { border-color: var(--green); box-shadow: 0 0 0 1px var(--green) }
+.galeria img { display: block; width: 138px; height: 138px; object-fit: cover; border-radius: 8px; background: #fff }
+.galeria figcaption { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 6px; font-size: 12px; color: var(--muted) }
+.subir input[type=file] { padding: 8px }

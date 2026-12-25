@@ -119,7 +119,7 @@ def card(p, anchor=True, order=0, R=""):
         thumb = f'<div class="thumb thumb-{cat}" role="img" aria-label="{e(name)}">{badges(p)}<svg viewBox="0 0 48 48" aria-hidden="true">{ICONS[cat]}</svg><span class="ph">Foto pendiente</span></div>'
     price = money(sale(cost))
     chips = "".join(f"<li>{e(s)}</li>" for s in specs)
-    return f'''<article class="card"{f' id="{slug}"' if anchor else ""} data-cat="{cat}" data-name="{e((name + " " + catname[cat] + " " + " ".join(specs)).lower())}" data-price="{sale(cost)}" data-stock="{stock}" data-feat="{1 if feat else 0}" data-order="{order}">
+    return f'''<article class="card"{f' id="{slug}"' if anchor else ""} data-slug="{slug}" data-cat="{cat}" data-name="{e((name + " " + catname[cat] + " " + " ".join(specs)).lower())}" data-price="{sale(cost)}" data-stock="{stock}" data-feat="{1 if feat else 0}" data-order="{order}">
   {thumb}
   <div class="card-body">
     <p class="card-cat">{e(catname[cat])}</p>
@@ -127,7 +127,7 @@ def card(p, anchor=True, order=0, R=""):
     <ul class="specs">{chips}</ul>
     <details><summary>Ver detalles</summary><p>{e(desc)}</p></details>
     <div class="card-foot">
-      <p class="price"><span>$</span>{price}</p>
+      <div class="prices"><p class="price"><span>$</span>{price}</p><p class="price-alt" hidden></p></div>
       <p class="stock">{stock} {"disponible" if stock == 1 else "disponibles"}</p>
     </div>
     <button class="add" type="button" data-slug="{slug}">Agregar al carrito</button>
@@ -192,6 +192,7 @@ def header(R, here):
     return f'''<header class="top"><div class="wrap top-in">
   <a class="logo" href="{home}" aria-label="{STORE}, inicio">{LOGO}</a>
   <nav aria-label="Principal"><a href="{home}"{cur("inicio")}>Inicio</a><a href="{R}catalogo/"{cur("catalogo")}>Catálogo</a><a href="{R}#como-comprar">Cómo comprar</a><a href="{R}#contacto">Contacto</a></nav>
+  <div class="cur" id="cur" role="group" aria-label="Moneda de los precios" hidden><button type="button" data-cur="usd" aria-pressed="true">$</button><button type="button" data-cur="bs" aria-pressed="false">Bs</button></div>
   <button class="cart-btn" type="button" id="open-cart" aria-label="Abrir carrito"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h11L21 7H6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="9" cy="19.5" r="1.5" fill="currentColor"/><circle cx="17" cy="19.5" r="1.5" fill="currentColor"/></svg><span class="count" id="cart-count">0</span></button>
 </div></header>'''
 
@@ -226,7 +227,7 @@ DRAWER = f'''<div class="scrim" id="scrim" hidden></div>
       <label for="c-courier">Empresa de envío</label><select id="c-courier"><option>Zoom</option><option>MRW</option><option>Tealca</option><option value="">Me da igual</option></select>
       <p class="hint" id="city-hint">Escribe la ciudad para finalizar el pedido.</p>
     </div>
-    <p class="total"><span>Total</span><strong id="total">$0</strong></p>
+    <p class="total"><span>Total</span><strong id="total">$0</strong></p><small class="total-alt" id="total-alt" hidden></small>
     <a class="btn btn-wa btn-block" id="checkout" href="https://wa.me/{WA}" target="_blank" rel="noopener" aria-disabled="true">{WA_ICON}Finalizar por WhatsApp</a>
     <p class="note">Se abrirá WhatsApp con tu pedido. Los datos de pago se envían solo por ese chat.</p>
   </div>

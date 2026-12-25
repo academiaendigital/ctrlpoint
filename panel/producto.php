@@ -64,6 +64,26 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             flash('ok', 'Producto guardado. Precio de venta: ' . usd(precio_venta($datos['costo_usd'], $datos['margen'] === null ? null : (string) $datos['margen'])));
             ir('producto.php?id=' . $id);
         }
+    } elseif (in_array($accion, ['fotos', 'principal', 'borrafoto'], true) && $p) {
+        try {
+            if ($accion === 'fotos') {
+                [$n, $errs] = subir_fotos($id, $p['slug'], is_array($_FILES['fotos'] ?? null) ? $_FILES['fotos'] : [], (int) $u['id']);
+                $errores = $errs;
+                if ($n) flash('ok', $n === 1 ? 'Foto subida.' : "$n fotos subidas.");
+                if (!$errs) ir('producto.php?id=' . $id . '#fotos');
+                if ($n === 0 && !$errs) $errores[] = 'Elige al menos una foto.';
+            } elseif ($accion === 'principal') {
+                foto_principal($id, ent('foto'), (int) $u['id']);
+                flash('ok', 'Foto principal actualizada.');
+                ir('producto.php?id=' . $id . '#fotos');
+            } else {
+                borrar_foto($id, ent('foto'), (int) $u['id']);
+                flash('info', 'Foto eliminada.');
+                ir('producto.php?id=' . $id . '#fotos');
+            }
+        } catch (ErrorVenta $ex) {
+            $errores[] = $ex->getMessage();
+        }
     } elseif ($accion === 'stock' && $p) {
         $cant = ent('cantidad');
         $motivo = uno_de(txt('motivo', 20), ['compra', 'ajuste', 'devolucion'], 'ajuste');
@@ -125,7 +145,41 @@ cabecera($p ? $p['nombre'] : 'Nuevo producto', $u, 'productos.php');
   </div>
 </form>
 
-<?php if ($p): ?>
+<?php if ($p): $galeria = fotos_de($id); ?>
+<section class="panel" id="fotos">
+  <h2>Fotos · <?= count($galeria) ?> de <?= FOTOS_POR_PRODUCTO ?></h2>
+  <?php if (!fotos_disponible()): ?>
+    <p class="flash warn">Para activar las fotos, importa una vez <span class="mono">db/migracion-2026-12-fotos.sql</span> en phpMyAdmin.</p>
+  <?php else: ?>
+    <?php if (!$galeria): $f0 = foto_producto($p['slug']); ?>
+      <p class="hint">Aún no hay fotos subidas<?= $f0 ? '; la tienda usa la foto que viene con el sitio' : '' ?>. La primera que subas será la principal (miniatura).</p>
+      <?php if ($f0): ?><div class="galeria"><figure><img src="<?= e($f0) ?>" alt="" width="140" height="140"><figcaption>Foto del sitio</figcaption></figure></div><?php endif; ?>
+    <?php else: ?>
+      <div class="galeria">
+      <?php foreach ($galeria as $i => $f): ?>
+        <figure<?= $i === 0 ? ' class="principal"' : '' ?>>
+          <a href="../<?= e($f['url']) ?>" target="_blank" rel="noopener"><img src="../<?= e($f['mini']) ?>" alt="Foto <?= $i + 1 ?> de <?= e($p['nombre']) ?>" width="140" height="140" loading="lazy"></a>
+          <figcaption><?= $i === 0 ? '<span class="badge ok">Principal</span>' : '' ?>
+            <?php if ($i > 0): ?><form method="post" action="producto.php?id=<?= $id ?>" class="inline"><?= csrf_field() ?><input type="hidden" name="accion" value="principal"><input type="hidden" name="foto" value="<?= $f['id'] ?>"><button class="btn sec chico" type="submit">Hacer principal</button></form><?php endif; ?>
+            <form method="post" action="producto.php?id=<?= $id ?>" class="inline"><?= csrf_field() ?><input type="hidden" name="accion" value="borrafoto"><input type="hidden" name="foto" value="<?= $f['id'] ?>"><button class="btn sec chico" type="submit" aria-label="Eliminar foto <?= $i + 1 ?>">Eliminar</button></form>
+          </figcaption>
+        </figure>
+      <?php endforeach; ?>
+      </div>
+    <?php endif; ?>
+    <?php if (count($galeria) < FOTOS_POR_PRODUCTO): ?>
+    <form method="post" action="producto.php?id=<?= $id ?>" enctype="multipart/form-data" class="row subir">
+      <?= csrf_field() ?><input type="hidden" name="accion" value="fotos">
+      <input type="hidden" name="MAX_FILE_SIZE" value="<?= FOTO_MAX_BYTES ?>">
+      <div class="ancho2"><label for="fotos-in">Subir fotos (JPG, PNG o WebP · máx. 8 MB c/u · puedes elegir varias)</label>
+        <input id="fotos-in" name="fotos[]" type="file" accept="image/jpeg,image/png,image/webp" multiple required></div>
+      <div><button class="btn" type="submit">Subir</button></div>
+    </form>
+    <p class="hint">Consejo: fotos cuadradas, fondo claro, producto centrado. Se optimizan solas para que la tienda cargue rápido.</p>
+    <?php endif; ?>
+  <?php endif; ?>
+</section>
+
 <div class="grid2">
   <form class="panel" method="post" action="producto.php?id=<?= $id ?>">
     <h2>Movimiento de stock · actual: <?= (int) $p['stock'] ?></h2>

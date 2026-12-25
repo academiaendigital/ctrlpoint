@@ -45,7 +45,11 @@ function precio_venta(float|string $costo, ?string $margenProducto): float
 function tasa_vigente(): ?array
 {
     static $t = false;
-    if ($t === false) $t = q('SELECT fecha, usd_bs, eur_bs FROM tasas WHERE fecha <= CURDATE() ORDER BY fecha DESC LIMIT 1')->fetch() ?: null;
+    if ($t === false) {
+        // La del día o la última anterior; si solo hay una con fecha valor futura (BCV publica la del día hábil siguiente), esa
+        $t = q('SELECT fecha, usd_bs, eur_bs FROM tasas WHERE fecha <= CURDATE() ORDER BY fecha DESC LIMIT 1')->fetch()
+            ?: (q('SELECT fecha, usd_bs, eur_bs FROM tasas ORDER BY fecha LIMIT 1')->fetch() ?: null);
+    }
     return $t;
 }
 

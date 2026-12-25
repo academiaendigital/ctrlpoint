@@ -329,3 +329,31 @@ details p { margin: 6px 0 0 }
   .cat-side.open .cat-list { display: grid }
   .sort { width: 100% } .sort select { flex: 1 }
 }
+
+/* Selector de moneda $ / Bs (precios en bolívares a tasa BCV, datos en vivo del panel) */
+.cur { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface) }
+.cur button { min-width: 40px; height: 36px; padding: 0 8px; border: 0; border-radius: 9px; background: none; color: var(--muted); font: 700 14px var(--font-display); cursor: pointer; transition: background .2s, color .2s }
+.cur button[aria-pressed="true"] { background: var(--purple); color: var(--on-purple); box-shadow: 0 0 12px rgba(127,85,245,.45) }
+.prices { display: flex; flex-direction: column }
+.price-alt { margin: 0; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums }
+.card.agotado .add { opacity: .5; cursor: not-allowed }
+.total-alt { display: block; font-size: 13px; color: var(--muted); text-align: right; margin-top: -8px; margin-bottom: 8px }
+@media (max-width: 760px) { .cur { margin-left: auto } .cur:not([hidden]) ~ .cart-btn { margin-left: 0 } }
+
+/* Galería de fotos del producto */
+.thumb { position: relative }
+.gal-open { position: absolute; right: 10px; bottom: 10px; z-index: 2; padding: 6px 10px; border: 0; border-radius: 99px; background: rgba(20,17,42,.78); color: #fff; font: 600 12px var(--font-body); cursor: zoom-in; backdrop-filter: blur(4px) }
+.gal-open:hover, .gal-open:focus-visible { background: var(--purple) }
+.gal { width: min(920px, 94vw); max-height: 94vh; padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--fg); overflow: auto }
+.gal::backdrop { background: rgba(10,8,26,.72); backdrop-filter: blur(3px) }
+.gal figure { margin: 0 }
+.gal-img { display: block; width: 100%; max-height: 70vh; object-fit: contain; border-radius: 12px; background: #fff }
+.gal figcaption { margin-top: 8px; display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--muted) }
+.gal-name { font-weight: 700; color: var(--fg) }
+.gal-x { position: absolute; top: 10px; right: 12px; z-index: 3; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--tint); color: var(--fg); font-size: 26px; line-height: 1; cursor: pointer }
+.gal-prev, .gal-next { position: absolute; top: 40%; z-index: 3; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(20,17,42,.7); color: #fff; font-size: 28px; line-height: 1; cursor: pointer }
+.gal-prev { left: 24px } .gal-next { right: 24px }
+.gal-thumbs { display: flex; gap: 8px; margin-top: 12px; overflow-x: auto }
+.gal-thumbs button { flex: none; padding: 2px; border: 2px solid transparent; border-radius: 10px; background: none; cursor: pointer }
+.gal-thumbs button[aria-current="true"] { border-color: var(--purple) }
+.gal-thumbs img { display: block; width: 64px; height: 64px; object-fit: cover; border-radius: 7px; background: #fff }

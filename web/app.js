@@ -15,9 +15,18 @@
   } catch (e) {}
 
   var $ = function (id) { return document.getElementById(id); };
+  var applyCatalog = null, setPhotos = function () {};
   var drawer = $("drawer"), scrim = $("scrim"), lines = $("lines");
 
   function money(v) { v = Math.round(v * 100) / 100; return v % 1 === 0 ? String(v) : v.toFixed(2).replace(".", ","); }
+  // Moneda: $ (base) o Bs a tasa BCV publicada por el panel. Sin tasa, todo queda en $.
+  var RATE = null, RATE_DATE = "", CUR = "usd";
+  try { if (localStorage.getItem("ctrlp-moneda") === "bs") CUR = "bs"; } catch (e) {}
+  var BSF = window.Intl ? new Intl.NumberFormat("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : null;
+  function bs(v) { var n = Math.round(v * RATE * 100) / 100; return "Bs " + (BSF ? BSF.format(n) : n.toFixed(2).replace(".", ",")); }
+  function usd(v) { return "$" + money(v); }
+  function fmt(v) { return CUR === "bs" && RATE ? bs(v) : usd(v); }
+  function alt(v) { return RATE ? (CUR === "bs" ? usd(v) : bs(v)) : ""; }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} }
   function clean(s, max) { return String(s || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, max); }
 
@@ -37,7 +46,7 @@
       total = Math.round((total + sub) * 100) / 100;
       out.push("• " + cart[k] + " x " + p.n + " — $" + money(sub));
     });
-    out.push("Total: $" + money(total));
+    out.push("Total: $" + money(total) + (RATE ? " (" + bs(total) + " a tasa BCV" + (RATE_DATE ? " del " + RATE_DATE : "") + ")" : ""));
     var name = clean($("c-name").value, 60), s = ship();
     if (name) out.push("Nombre: " + name);
     if (s.mode === "nacional") {
@@ -64,7 +73,7 @@
       count += q;
       var li = document.createElement("li"); li.className = "line";
       var n = document.createElement("span"); n.className = "line-name"; n.textContent = p.n;
-      var pr = document.createElement("span"); pr.className = "line-price"; pr.textContent = "$" + money(p.p * q);
+      var pr = document.createElement("span"); pr.className = "line-price"; pr.textContent = fmt(p.p * q);
       var qty = document.createElement("span"); qty.className = "qty";
       var minus = document.createElement("button"); minus.type = "button"; minus.textContent = "−";
       minus.setAttribute("aria-label", "Quitar una unidad de " + p.n);
@@ -89,7 +98,8 @@
 
   function updateLink() {
     var m = message(), a = $("checkout"), has = Object.keys(cart).length > 0;
-    $("total").textContent = "$" + money(m.total);
+    $("total").textContent = fmt(m.total);
+    var ta = $("total-alt"); if (ta) { ta.textContent = alt(m.total); ta.hidden = !RATE || !has; }
     a.href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(m.text);
     var mode = ship().mode;
     $("ship-extra").hidden = mode !== "nacional";
@@ -154,7 +164,7 @@
         if (on) $("cat-current").textContent = l.firstChild.textContent;
       });
       cards.slice().sort(CMP[sortSel.value]).forEach(function (c) {
-        var ok = (current === "all" || c.getAttribute("data-cat") === current) && c.getAttribute("data-name").indexOf(q) !== -1;
+        var ok = c.getAttribute("data-off") !== "1" && (current === "all" || c.getAttribute("data-cat") === current) && c.getAttribute("data-name").indexOf(q) !== -1;
         c.hidden = !ok; if (ok) shown++;
         grid.appendChild(c);
       });
@@ -174,7 +184,122 @@
     sortSel.addEventListener("change", apply);
     $("reset").onclick = function () { current = "all"; qIn.value = ""; apply(); qIn.focus(); };
     apply();
+    applyCatalog = apply;
   }
+
+  // Precios en la moneda elegida
+  function paintPrices() {
+    document.querySelectorAll(".card").forEach(function (c) {
+      var v = parseFloat(c.getAttribute("data-price")), pr = c.querySelector(".price"), pa = c.querySelector(".price-alt");
+      if (!pr || isNaN(v)) return;
+      pr.textContent = "";
+      if (CUR === "bs" && RATE) pr.textContent = bs(v);
+      else { var sp = document.createElement("span"); sp.textContent = "$"; pr.append(sp, money(v)); }
+      if (pa) { pa.textContent = alt(v); pa.hidden = !RATE; }
+    });
+    var cur = $("cur");
+    if (cur) cur.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-cur") === CUR ? "true" : "false"); });
+    render();
+  }
+  var curBox = $("cur");
+  if (curBox) curBox.addEventListener("click", function (ev) {
+    var b = ev.target.closest("button[data-cur]"); if (!b) return;
+    CUR = b.getAttribute("data-cur");
+    try { localStorage.setItem("ctrlp-moneda", CUR); } catch (e) {}
+    paintPrices();
+  });
+
+  // Datos en vivo del panel: precio, stock, productos pausados y tasa BCV (sin costos ni márgenes).
+  // Si el panel no responde, la tienda sigue funcionando con los precios publicados.
+  if (window.fetch) fetch("/panel/publico.php", { credentials: "omit", headers: { Accept: "application/json" } })
+    .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    .then(function (d) { if (d && typeof d === "object") applyLive(d); })
+    .catch(function () {});
+
+  function applyLive(d) {
+    var live = d.productos && typeof d.productos === "object" ? d.productos : {};
+    if (d.tasa && d.tasa.bs > 0) {
+      RATE = +d.tasa.bs;
+      var f = String(d.tasa.fecha || "").split("-"); RATE_DATE = f.length === 3 ? f[2] + "/" + f[1] : "";
+      if (curBox) curBox.hidden = false;
+    }
+    document.querySelectorAll(".card").forEach(function (c) {
+      var k = c.getAttribute("data-slug"), x = live[k];
+      if (!x) return;
+      if (x.off) { c.setAttribute("data-off", "1"); c.hidden = true; return; }
+      if (x.p > 0) c.setAttribute("data-price", x.p);
+      if (typeof x.s === "number") {
+        c.setAttribute("data-stock", x.s);
+        var st = c.querySelector(".stock"); if (st) st.textContent = x.s > 0 ? x.s + (x.s === 1 ? " disponible" : " disponibles") : "Agotado";
+        var add = c.querySelector(".add"); c.classList.toggle("agotado", x.s <= 0);
+        if (add) { add.disabled = x.s <= 0; if (x.s <= 0) add.textContent = "Agotado"; }
+      }
+      if (Array.isArray(x.f) && x.f.length) setPhotos(c, x.f);
+    });
+    Object.keys(PRODUCTS).forEach(function (k) {
+      var x = live[k]; if (!x) return;
+      if (x.off) { delete PRODUCTS[k]; delete cart[k]; return; }
+      if (x.p > 0) PRODUCTS[k].p = +x.p;
+      if (typeof x.s === "number") { PRODUCTS[k].s = x.s; if (cart[k] > x.s) { if (x.s > 0) cart[k] = x.s; else delete cart[k]; } }
+    });
+    save();
+    if (applyCatalog) applyCatalog();
+    paintPrices();
+  }
+
+  // Galería de fotos subidas desde el panel (la primera es la principal)
+  var gal = null, galList = [], galI = 0, galName = "";
+  function galShow(i) {
+    galI = (i + galList.length) % galList.length;
+    var big = gal.querySelector(".gal-img");
+    big.src = galList[galI][0]; big.alt = galName + " · foto " + (galI + 1) + " de " + galList.length;
+    gal.querySelector(".gal-n").textContent = (galI + 1) + " / " + galList.length;
+    gal.querySelectorAll(".gal-thumbs button").forEach(function (b, j) { b.setAttribute("aria-current", j === galI ? "true" : "false"); });
+  }
+  function galOpen(list, name, i) {
+    if (!gal) {
+      gal = document.createElement("dialog"); gal.className = "gal"; gal.setAttribute("aria-label", "Fotos del producto");
+      gal.innerHTML = '<button type="button" class="gal-x" aria-label="Cerrar">×</button><figure><img class="gal-img" alt=""><figcaption><span class="gal-name"></span> <span class="gal-n"></span></figcaption></figure>' +
+        '<button type="button" class="gal-prev" aria-label="Foto anterior">‹</button><button type="button" class="gal-next" aria-label="Foto siguiente">›</button><div class="gal-thumbs"></div>';
+      document.body.appendChild(gal);
+      gal.querySelector(".gal-x").onclick = function () { gal.close(); };
+      gal.querySelector(".gal-prev").onclick = function () { galShow(galI - 1); };
+      gal.querySelector(".gal-next").onclick = function () { galShow(galI + 1); };
+      gal.addEventListener("click", function (e) { if (e.target === gal) gal.close(); });
+      gal.addEventListener("keydown", function (e) { if (e.key === "ArrowLeft") galShow(galI - 1); if (e.key === "ArrowRight") galShow(galI + 1); });
+    }
+    galList = list; galName = name;
+    gal.querySelector(".gal-name").textContent = name;
+    var multi = list.length > 1, tb = gal.querySelector(".gal-thumbs");
+    gal.querySelector(".gal-prev").hidden = gal.querySelector(".gal-next").hidden = !multi;
+    tb.textContent = ""; tb.hidden = !multi;
+    list.forEach(function (f, j) {
+      var b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", "Ver foto " + (j + 1));
+      var im = document.createElement("img"); im.src = f[1]; im.alt = ""; im.width = 64; im.height = 64; im.loading = "lazy";
+      b.appendChild(im); b.onclick = function () { galShow(j); }; tb.appendChild(b);
+    });
+    galShow(i || 0);
+    if (gal.showModal) gal.showModal(); else gal.setAttribute("open", "");
+  }
+  setPhotos = function (c, list) {
+    list = list.filter(function (f) { return Array.isArray(f) && /^\/fotos\/[a-z0-9-]+\.(webp|jpg)$/.test(f[0]) && /^\/fotos\/[a-z0-9-]+\.(webp|jpg)$/.test(f[1]); });
+    if (!list.length) return;
+    var th = c.querySelector(".thumb"), name = c.querySelector("h3") ? c.querySelector("h3").textContent : "";
+    if (!th) return;
+    var img = th.querySelector("img");
+    if (!img) {
+      th.querySelectorAll("svg, .ph").forEach(function (n) { n.remove(); });
+      th.removeAttribute("role"); th.removeAttribute("aria-label"); th.classList.add("has-img");
+      img = document.createElement("img"); img.width = 800; img.height = 800; img.loading = "lazy"; img.decoding = "async";
+      th.appendChild(img);
+    }
+    img.src = list[0][0]; img.alt = name;
+    var b = th.querySelector(".gal-open");
+    if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "gal-open"; th.appendChild(b); }
+    b.textContent = list.length > 1 ? "📷 " + list.length + " fotos" : "Ampliar";
+    b.setAttribute("aria-label", "Ver " + (list.length > 1 ? "las " + list.length + " fotos" : "la foto") + " de " + name);
+    b.onclick = function () { galOpen(list, name, 0); };
+  };
 
   // Efectos tech: partículas en la portada, contador y foco del mouse en tarjetas
   var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;

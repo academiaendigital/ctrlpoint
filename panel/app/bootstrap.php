@@ -54,6 +54,10 @@ if (PHP_SAPI !== 'cli') {
     if (ES_HTTPS) header('Strict-Transport-Security: max-age=31536000');
     header_remove('X-Powered-By');
 
+}
+
+// Endpoints públicos (catálogo para la tienda) no abren sesión
+if (PHP_SAPI !== 'cli' && !defined('SIN_SESION')) {
     ini_set('session.use_strict_mode', '1');
     ini_set('session.use_only_cookies', '1');
     ini_set('session.use_trans_sid', '0');
@@ -132,6 +136,10 @@ function verificar_post(): void
     $ok = is_string($_POST['csrf'] ?? null) && !empty($_SESSION['csrf']) && hash_equals($_SESSION['csrf'], $_POST['csrf']);
     $origen = $_SERVER['HTTP_ORIGIN'] ?? '';
     if ($origen !== '' && parse_url($origen, PHP_URL_HOST) !== parse_url('//' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST)) $ok = false;
+    if (!$ok && !$_POST && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+        http_response_code(413);
+        exit('El envío pesa demasiado para el servidor (fotos muy grandes o demasiadas a la vez). Vuelve atrás y sube menos fotos por vez.');
+    }
     if (!$ok) {
         http_response_code(400);
         exit('Solicitud no válida. Recarga la página e inténtalo de nuevo.');
@@ -147,7 +155,7 @@ function flash(string $tipo, string $msg): void
 /** Redirige solo a rutas internas del panel (evita redirecciones abiertas). */
 function ir(string $ruta): never
 {
-    if (!preg_match('~^[a-z_]+\.php(\?[A-Za-z0-9_=&%-]*)?$~', $ruta)) $ruta = 'index.php';
+    if (!preg_match('~^[a-z_]+\.php(\?[A-Za-z0-9_=&%+.-]*)?(#[a-z0-9-]+)?$~', $ruta)) $ruta = 'index.php';
     header('Location: ' . $ruta, true, 303);
     exit;
 }
@@ -175,6 +183,8 @@ function requiere_sesion(string $rol = ''): array
         exit('No tienes permiso para esta sección.');
     }
     verificar_post();
+    // Tasa BCV automática (como mucho un intento por hora; nunca bloquea el panel si falla)
+    try { actualizar_tasa_bcv(); } catch (Throwable $t) { error_log('CTRL+ tasa: ' . $t->getMessage()); }
     return $u;
 }
 
@@ -218,3 +228,5 @@ function uno_de(string $v, array $opciones, string $porDefecto): string
 require __DIR__ . '/precios.php';
 require __DIR__ . '/vista.php';
 require __DIR__ . '/ventas.php';
+require __DIR__ . '/tasa.php';
+require __DIR__ . '/fotos.php';

@@ -6,3 +6,4 @@ Thumbs.db
 .env.*
 .anchor/
 panel/app/config.php
+/fotos/

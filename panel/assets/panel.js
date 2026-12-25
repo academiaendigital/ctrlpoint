@@ -38,3 +38,15 @@
   var imprimir = document.getElementById('imprimir');
   if (imprimir) imprimir.addEventListener('click', function () { window.print(); });
 })();
+
+// Modo claro / oscuro
+(function () {
+  'use strict';
+  var b = document.getElementById('tema');
+  if (!b) return;
+  b.addEventListener('click', function () {
+    var t = document.documentElement.getAttribute('data-tema') === 'claro' ? 'oscuro' : 'claro';
+    document.documentElement.setAttribute('data-tema', t);
+    try { localStorage.setItem('ctrlp-tema', t); } catch (e) {}
+  });
+})();
