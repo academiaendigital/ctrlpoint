@@ -231,7 +231,6 @@ def header(R, here):
   <p class="mnav-h">Ayuda</p>
   <a href="{R}#como-comprar"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><circle cx="12" cy="16.8" r=".4"/></svg></span>Cómo comprar</a>
   <a href="{R}#contacto"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>Contacto y ubicación</a>
-  <a href="{IG_URL}" target="_blank" rel="noopener"><span class="mi">{IG_ICON}</span>Instagram @controlmasve</a>
 </div></nav></header>'''
 
 def footer(R):
